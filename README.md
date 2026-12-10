@@ -2,6 +2,8 @@
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ignacioerrico/fonbec-web/blob/main/LICENSE.txt)
 
+[![CI/CD Pipeline](https://github.com/ignacioerrico/fonbec-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/ignacioerrico/fonbec-web/actions/workflows/ci-cd.yml)
+
 ![Problem overview](doc/img/problem-overview.jpg)
 
 ## Problem statement

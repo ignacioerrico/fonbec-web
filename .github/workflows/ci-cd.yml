@@ -85,7 +85,7 @@ jobs:
       
       # Federated OIDC login: needs `id-token: write` on this job, no client secret stored.
       - name: Login to Azure using OIDC
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
