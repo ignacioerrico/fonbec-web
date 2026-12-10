@@ -1,0 +1,98 @@
+# ===========================================
+# Build, Deploy QA, and Promote to Production
+# ===========================================
+
+# Docs for the Azure Web Apps Deploy action:
+# https://github.com/Azure/webapps-deploy
+#
+# More GitHub Actions for Azure:
+# https://github.com/Azure/actions
+
+name: CI/CD Pipeline
+
+# Disable noise in logs and .NET CLI telemetry collection during CI runs.
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+# Only runs when someone clicks "Run workflow" in the Actions tab; no push or PR triggers.
+on:
+  workflow_dispatch:
+
+# Only one run of this pipeline at a time; a new run cancels the one already going.
+concurrency:
+  group: ci-cd
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Required for actions/checkout
+
+    steps:
+      # Clone this repo into the runner so later steps can see the code.
+      - name: Clone repo
+        uses: actions/checkout@v4
+
+      # SDK version comes from global.json at repo root; no duplicate pin.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+      
+      # Compile the whole solution in Release, without running tests.
+      - name: Build
+        # Consider this when the codebase is stable enough:
+        #    dotnet build --configuration Release --no-restore -warnaserror
+        run: dotnet build --configuration Release --no-restore
+
+      # Before enabling automatic deployment on every merge to main, test the solution:
+      # - name: Test
+      #   run: dotnet test --configuration Release --no-build
+
+      # Package only the UI project into ./publish, reusing the build above.
+      - name: Publish
+        run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj -c Release --no-build -o ./publish
+
+      - name: Upload artifact for deployment job
+        uses: actions/upload-artifact@v4
+        with:
+          name: fonbec-web # Artifact name the deploy job downloads by.
+          path: ./publish # Only the published output is stored, not the whole repo.
+
+  deploy:
+    needs: build # Runs only after the build job succeeds; a failed build skips this job.
+    runs-on: ubuntu-latest
+    environment:
+      name: qa # Links this job to the "qa" Environment: its protection rules, secrets and approvals apply.
+      url: ${{ vars.APP_URL }} # Clickable link shown on the run summary.
+
+    # Lets this job request a short-lived OIDC token from GitHub, which the cloud provider
+    # exchanges for temporary credentials (no long-lived secrets, nothing to rotate).
+    permissions:
+      id-token: write # Required for azure/login OIDC federation; for requesting the JWT.
+      contents: read # Required for actions/checkout
+
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: fonbec-web
+      
+      # Federated OIDC login: needs `id-token: write` on this job, no client secret stored.
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to QA
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }} # Target App Service to deploy to.
+          package: . # Deploys the current directory, which is where the artifact was unpacked.
