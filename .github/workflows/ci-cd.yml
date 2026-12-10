@@ -33,11 +33,11 @@ jobs:
     steps:
       # Clone this repo into the runner so later steps can see the code.
       - name: Clone repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # SDK version comes from global.json at repo root; no duplicate pin.
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -59,7 +59,7 @@ jobs:
         run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj -c Release --no-build -o ./publish
 
       - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fonbec-web # Artifact name the deploy job downloads by.
           path: ./publish # Only the published output is stored, not the whole repo.
@@ -79,7 +79,7 @@ jobs:
 
     steps:
       - name: Download artifact from build job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fonbec-web
       
