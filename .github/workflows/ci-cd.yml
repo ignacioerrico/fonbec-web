@@ -15,8 +15,18 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
-# Only runs when someone clicks "Run workflow" in the Actions tab; no push or PR triggers.
 on:
+  # Run when someone pushes (or merges) to main.
+  push:
+    branches:
+      - main
+  
+  # Run when someone raises a PR targeting main.
+  pull_request:
+    branches:
+      - main
+  
+  # Run when someone clicks "Run workflow" in the Actions tab.
   workflow_dispatch:
 
 # Only one run of this pipeline at a time; a new run cancels the one already going.
@@ -42,29 +52,29 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore Fonbec.Web.sln
       
       # Compile the whole solution in Release, without running tests.
       - name: Build
-        # Consider this when the codebase is stable enough:
-        #    dotnet build --configuration Release --no-restore -warnaserror
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build Fonbec.Web.sln --configuration Release --no-restore -warnaserror
 
-      # Before enabling automatic deployment on every merge to main, test the solution:
-      # - name: Test
-      #   run: dotnet test --configuration Release --no-build
+      - name: Test
+        run: dotnet test Fonbec.Web.sln --configuration Release --no-build
 
-      # Package only the UI project into ./publish, reusing the build above.
+      # Package the UI project into ./publish, reusing the build above.
       - name: Publish
+        if: github.event_name != 'pull_request'
         run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj -c Release --no-build -o ./publish
 
       - name: Upload artifact for deployment job
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: fonbec-web # Artifact name the deploy job downloads by.
           path: ./publish # Only the published output is stored, not the whole repo.
 
   deploy:
+    if: github.event_name != 'pull_request' # For PRs we don't need to deploy.
     needs: build # Runs only after the build job succeeds; a failed build skips this job.
     runs-on: ubuntu-latest
     environment:
