@@ -35,8 +35,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
+
     permissions:
       contents: read # Required for actions/checkout
 
@@ -62,22 +63,43 @@ jobs:
       - name: Test
         run: dotnet test Fonbec.Web.sln --configuration Release --no-build
 
-      # Package the UI project into ./publish, reusing the build above.
+  publish:
+    # For PRs we don't need this or the following jobs.
+    if: github.event_name != 'pull_request'
+    
+    # Runs only after the build-and-test job succeeds; a failed build or test skips this job.
+    needs: build-and-test
+
+    # Every job needs a runner; this job starts a fresh runner.
+    runs-on: ubuntu-latest
+
+    steps:
+      # Jobs do not share files automatically, so we need to clone and set up .NET for this publish job.
+      - name: Clone repo
+        uses: actions/checkout@v7
+      
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Fonbec.Web.sln
+
+      # Package the UI project into ./publish; it will build the solution.
       - name: Publish
-        if: github.event_name != 'pull_request'
-        run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj -c Release --no-build -o ./publish
+        run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj --no-restore -c Release -o ./publish
 
       - name: Upload artifact for deployment job
-        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: fonbec-web # Artifact name the deploy job downloads by.
           path: ./publish # Only the published output is stored, not the whole repo.
 
-  deploy:
-    if: github.event_name != 'pull_request' # For PRs we don't need to deploy.
-    needs: build # Runs only after the build job succeeds; a failed build skips this job.
+  deploy-qa:
+    needs: publish
     runs-on: ubuntu-latest
+
     environment:
       name: qa # Links this job to the "qa" Environment: its protection rules, secrets and approvals apply.
       url: ${{ vars.APP_URL }} # Clickable link shown on the run summary.
@@ -93,6 +115,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: fonbec-web
+          path: ./publish
       
       # Federated OIDC login: needs `id-token: write` on this job, no client secret stored.
       - name: Login to Azure using OIDC
@@ -106,4 +129,36 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }} # Target App Service to deploy to.
-          package: . # Deploys the current directory, which is where the artifact was unpacked.
+          package: ./publish # Deploys this directory, which is where the artifact was unpacked.
+
+  deploy-prod:
+    needs: deploy-qa
+    runs-on: ubuntu-latest
+
+    environment:
+      name: prod
+      url: ${{ vars.APP_URL }}
+
+    permissions:
+      id-token: write
+      contents: read
+  
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v8
+        with:
+          name: fonbec-web
+          path: ./publish
+  
+      - name: Login to Azure using OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  
+      - name: Deploy to PROD
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: ./publish
