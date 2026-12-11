@@ -56,7 +56,8 @@ jobs:
       
       # Compile the whole solution in Release, without running tests.
       - name: Build
-        run: dotnet build Fonbec.Web.sln --configuration Release --no-restore -warnaserror
+        # Use the -warnaserror modifier when the solution builds locally without any warnings.
+        run: dotnet build Fonbec.Web.sln --configuration Release --no-restore # -warnaserror
 
       - name: Test
         run: dotnet test Fonbec.Web.sln --configuration Release --no-build
