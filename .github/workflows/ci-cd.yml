@@ -119,12 +119,12 @@ jobs:
             latest=$(
               git tag -l |
               grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
-              sort -V |
+              sort -V | # natural sort of (version) numbers within text
               tail -n 1 || true
             )
 
             if [[ -z "$latest" ]]; then
-              version="1.0.0"
+              version="0.0.1" # Initial version
             else
               message=$(git log -1 --format=%B)
 
@@ -194,12 +194,14 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          from datetime import datetime, timezone
           from pathlib import Path
 
           version = {
               "version": os.environ["RELEASE_VERSION"],
               "commit": os.environ["GITHUB_SHA"],
-              "tag": "v" + os.environ["RELEASE_VERSION"]
+              "tag": "v" + os.environ["RELEASE_VERSION"],
+              "releasedOn": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
           }
 
           path = Path("src/1-UI/Fonbec.Web.Ui/wwwroot/version.json")
@@ -342,7 +344,14 @@ jobs:
           with open("publish/wwwroot/version.json", encoding="utf-8") as file:
               expected = json.load(file)
 
-          url = os.environ["APP_URL"].rstrip("/") + "/version.json"
+          # Note the cache-busting query parameter: this makes each release request a distinct URL,
+          # reducing the possibility of stale responses from intermediary caches.
+          url = (
+              os.environ["APP_URL"].rstrip("/")
+              + "/version.json?commit="
+              + os.environ["GITHUB_SHA"]
+          )
+          print(f"Checking {url}", flush=True)
 
           for attempt in range(12):
               try:
@@ -413,7 +422,14 @@ jobs:
           with open("publish/wwwroot/version.json", encoding="utf-8") as file:
               expected = json.load(file)
 
-          url = os.environ["APP_URL"].rstrip("/") + "/version.json"
+          # Note the cache-busting query parameter: this makes each release request a distinct URL,
+          # reducing the possibility of stale responses from intermediary caches.
+          url = (
+              os.environ["APP_URL"].rstrip("/")
+              + "/version.json?commit="
+              + os.environ["GITHUB_SHA"]
+          )
+          print(f"Checking {url}", flush=True)
 
           for attempt in range(12):
               try:
