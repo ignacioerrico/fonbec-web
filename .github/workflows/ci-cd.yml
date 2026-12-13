@@ -27,12 +27,8 @@ on:
       - main
   
   # Run when someone clicks "Run workflow" in the Actions tab.
+  # WARNING: manual runs can redeploy older releases!
   workflow_dispatch:
-
-# Only one run of this pipeline at a time; a new run cancels the one already going.
-concurrency:
-  group: ci-cd
-  cancel-in-progress: true
 
 jobs:
   build-and-test:
@@ -63,16 +59,122 @@ jobs:
       - name: Test
         run: dotnet test Fonbec.Web.sln --configuration Release --no-build
 
-  publish:
+  version:
     # For PRs we don't need this or the following jobs.
     if: github.event_name != 'pull_request'
-    
-    # Runs only after the build-and-test job succeeds; a failed build or test skips this job.
+
+    name: Assign release version
     needs: build-and-test
+    runs-on: ubuntu-latest
+
+    # Serialize version assignments to avoid simultaneous tag creation.
+    # GitHub does not guarantee FIFO execution or preserve every pending job.
+    # With infrequent merges, this limitation is accepted for now.
+    concurrency:
+      group: fonbec-release-version
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      - name: Checkout repository and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Assign release version
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail # abort on any error, undefined variable, or failing stage of a pipeline
+
+          git fetch origin --force --tags # sync all remote branches and tags from origin, overwriting local tags/branch refs that diverged
+
+          # Load semver tags already on HEAD into array
+          # `|| true` keeps -e from aborting on no match
+          mapfile -t existing < <(
+            git tag --points-at HEAD |
+            grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true
+          )
+
+          if (( ${#existing[@]} > 1 )); then
+            echo "Multiple release tags found for this commit." >&2
+            exit 1
+          fi
+
+          if (( ${#existing[@]} == 1 )); then
+            version="${existing[0]#v}"
+            echo "Reusing v${version}"
+
+          elif [[ "$GITHUB_EVENT_NAME" != "push" ]]; then
+            echo "Manual runs cannot create new release versions." >&2
+            exit 1
+
+          else
+            latest=$(
+              git tag -l |
+              grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+              sort -V |
+              tail -n 1 || true
+            )
+
+            if [[ -z "$latest" ]]; then
+              version="1.0.0"
+            else
+              message=$(git log -1 --format=%B)
+
+              major=0
+              minor=0
+
+              if [[ "$message" == *"[version major]"* ]]; then
+                major=1
+              fi
+              
+              if [[ "$message" == *"[version minor]"* ]]; then
+                minor=1
+              fi
+
+              if (( major && minor )); then
+                echo "Both version markers are present." >&2
+                exit 1
+              fi
+
+              # Split "v1.2.3" style tag into major/minor/patch vars
+              IFS=. read -r majorVersion minorVersion patchVersion <<< "${latest#v}"
+
+              if (( major )); then
+                version="$((majorVersion + 1)).0.0"
+              elif (( minor )); then
+                version="${majorVersion}.$((minorVersion + 1)).0"
+              else
+                version="${majorVersion}.${minorVersion}.$((patchVersion + 1))"
+              fi
+            fi
+
+            # Collision check before tagging
+            if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+              echo "Release tag v${version} already exists." >&2
+              exit 1
+            fi
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    # Runs only after the build-and-test job succeeds; a failed build or test skips this job.
+    needs: version
 
     # Every job needs a runner; this job starts a fresh runner.
     runs-on: ubuntu-latest
 
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+  
     steps:
       # Jobs do not share files automatically, so we need to clone and set up .NET for this publish job.
       - name: Clone repo
@@ -86,24 +188,119 @@ jobs:
       - name: Restore
         run: dotnet restore Fonbec.Web.sln
 
+      - name: Generate version.json
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = {
+              "version": os.environ["RELEASE_VERSION"],
+              "commit": os.environ["GITHUB_SHA"],
+              "tag": "v" + os.environ["RELEASE_VERSION"]
+          }
+
+          path = Path("src/1-UI/Fonbec.Web.Ui/wwwroot/version.json")
+          path.write_text(json.dumps(version, indent=2) + "\n", encoding="utf-8")
+          PY
+
       # Package the UI project into ./publish; it will build the solution.
       - name: Publish
-        run: dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj --no-restore -c Release -o ./publish
+        run: |
+          dotnet publish ./src/1-UI/Fonbec.Web.Ui/Fonbec.Web.Ui.csproj \
+            --no-restore \
+            --configuration Release \
+            --output ./publish \
+            -p:Version="${RELEASE_VERSION}" \
+            -p:InformationalVersion="${RELEASE_VERSION}+${GITHUB_SHA}"
+
+      - name: Verify version.json
+        shell: bash
+        run: |
+          test -f ./publish/wwwroot/version.json
+          cat ./publish/wwwroot/version.json
+
+      - name: Record release
+        run: |
+          echo "## Release v${RELEASE_VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v7
         with:
-          name: fonbec-web # Artifact name the deploy job downloads by.
+          name: fonbec-web-${{ github.sha }} # Artifact name the deploy job downloads by.
           path: ./publish # Only the published output is stored, not the whole repo.
+          if-no-files-found: error
+          retention-days: 30
+
+  tag-release:
+    name: Create release tag
+    needs:
+      - version
+      - publish
+
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: fonbec-release-version
+      cancel-in-progress: false
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Create or verify release tag
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          tag="v${RELEASE_VERSION}"
+
+          git fetch origin --tags
+
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            existing_commit=$(git rev-list -n 1 "${tag}")
+
+            if [[ "${existing_commit}" != "${GITHUB_SHA}" ]]; then
+              echo "Tag ${tag} already points to another commit." >&2
+              exit 1
+            fi
+
+            echo "Reusing existing tag ${tag}."
+          else
+            # GitHub's official bot identity, commonly used by GitHub Actions when creating commits and annotated tags.
+            # https://api.github.com/users/github-actions%5Bbot%5D
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git tag -a "${tag}" -m "FONBEC Web ${RELEASE_VERSION}"
+            git push origin "refs/tags/${tag}"
+
+            echo "Created release tag ${tag}."
+          fi
 
   deploy-qa:
-    needs: publish
+    needs: tag-release
     runs-on: ubuntu-latest
 
     environment:
       name: qa # Links this job to the "qa" Environment: its protection rules, secrets and approvals apply.
       url: ${{ vars.APP_URL }} # Clickable link shown on the run summary.
 
+    concurrency:
+      group: fonbec-deploy-qa
+      cancel-in-progress: true
+  
     # Lets this job request a short-lived OIDC token from GitHub, which the cloud provider
     # exchanges for temporary credentials (no long-lived secrets, nothing to rotate).
     permissions:
@@ -114,7 +311,7 @@ jobs:
       - name: Download artifact from build job
         uses: actions/download-artifact@v8
         with:
-          name: fonbec-web
+          name: fonbec-web-${{ github.sha }}
           path: ./publish
       
       # Federated OIDC login: needs `id-token: write` on this job, no client secret stored.
@@ -131,6 +328,41 @@ jobs:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }} # Target App Service to deploy to.
           package: ./publish # Deploys this directory, which is where the artifact was unpacked.
 
+      - name: Verify QA deployment version
+        shell: bash
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.request
+
+          with open("publish/wwwroot/version.json", encoding="utf-8") as file:
+              expected = json.load(file)
+
+          url = os.environ["APP_URL"].rstrip("/") + "/version.json"
+
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      actual = json.load(response)
+
+                  if actual == expected:
+                      print(f"Deployment verified: {expected['tag']}")
+                      break
+
+                  print(f"Attempt {attempt + 1}: unexpected version")
+
+              except Exception as error:
+                  print(f"Attempt {attempt + 1}: {error}")
+
+              time.sleep(10)
+          else:
+              raise SystemExit("QA deployment verification failed.")
+          PY
+
   deploy-prod:
     needs: deploy-qa
     runs-on: ubuntu-latest
@@ -138,6 +370,10 @@ jobs:
     environment:
       name: prod
       url: ${{ vars.APP_URL }}
+
+    concurrency:
+      group: fonbec-deploy-prod
+      cancel-in-progress: false
 
     permissions:
       id-token: write
@@ -147,7 +383,7 @@ jobs:
       - name: Download artifact from build job
         uses: actions/download-artifact@v8
         with:
-          name: fonbec-web
+          name: fonbec-web-${{ github.sha }}
           path: ./publish
   
       - name: Login to Azure using OIDC
@@ -162,3 +398,38 @@ jobs:
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
           package: ./publish
+
+      - name: Verify PROD deployment version
+        shell: bash
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.request
+
+          with open("publish/wwwroot/version.json", encoding="utf-8") as file:
+              expected = json.load(file)
+
+          url = os.environ["APP_URL"].rstrip("/") + "/version.json"
+
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      actual = json.load(response)
+
+                  if actual == expected:
+                      print(f"Deployment verified: {expected['tag']}")
+                      break
+
+                  print(f"Attempt {attempt + 1}: unexpected version")
+
+              except Exception as error:
+                  print(f"Attempt {attempt + 1}: {error}")
+
+              time.sleep(10)
+          else:
+              raise SystemExit("PROD deployment verification failed.")
+          PY
