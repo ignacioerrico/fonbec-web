@@ -79,6 +79,7 @@ jobs:
 
     outputs:
       version: ${{ steps.release.outputs.version }}
+      skip_release: ${{ steps.release.outputs.skip_release }}
 
     steps:
       - name: Checkout repository and tags
@@ -95,6 +96,36 @@ jobs:
 
           git fetch origin --force --tags # sync all remote branches and tags from origin, overwriting local tags/branch refs that diverged
 
+          # Validate release markers before assigning a version.
+          
+          message=$(git log -1 --format=%B) # Raw full message body (subject + body) of HEAD only
+          
+          major=0
+          minor=0
+          skip_release=0
+          
+          if [[ "$message" == *"[version major]"* ]]; then
+            major=1
+          fi
+          
+          if [[ "$message" == *"[version minor]"* ]]; then
+            minor=1
+          fi
+          
+          if [[ "$message" == *"[skip release]"* ]]; then
+            skip_release=1
+          fi
+          
+          if (( major && minor )); then
+            echo "Commit contains both version markers." >&2
+            exit 1
+          fi
+          
+          if (( skip_release && (major || minor) )); then
+            echo "Cannot combine [skip release] with a version marker." >&2
+            exit 1
+          fi
+
           # Load semver tags already on HEAD into array
           # `|| true` keeps -e from aborting on no match
           mapfile -t existing < <(
@@ -105,6 +136,14 @@ jobs:
           if (( ${#existing[@]} > 1 )); then
             echo "Multiple release tags found for this commit." >&2
             exit 1
+          fi
+
+          # Skip only new releases, never an existing tagged release.
+          if (( ${#existing[@]} == 0 && skip_release )) &&
+             [[ "$GITHUB_EVENT_NAME" == "push" ]]; then # Manual runs will fail if the commit has no release tag.
+            echo "Skipping release as requested by commit marker."
+            echo "skip_release=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           if (( ${#existing[@]} == 1 )); then
@@ -126,24 +165,6 @@ jobs:
             if [[ -z "$latest" ]]; then
               version="0.0.1" # Initial version
             else
-              message=$(git log -1 --format=%B)
-
-              major=0
-              minor=0
-
-              if [[ "$message" == *"[version major]"* ]]; then
-                major=1
-              fi
-              
-              if [[ "$message" == *"[version minor]"* ]]; then
-                minor=1
-              fi
-
-              if (( major && minor )); then
-                echo "Both version markers are present." >&2
-                exit 1
-              fi
-
               # Split "v1.2.3" style tag into major/minor/patch vars
               IFS=. read -r majorVersion minorVersion patchVersion <<< "${latest#v}"
 
@@ -166,6 +187,10 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
   publish:
+    if: |
+      needs.version.result == 'success' &&
+      needs.version.outputs.skip_release != 'true'
+    
     # Runs only after the build-and-test job succeeds; a failed build or test skips this job.
     needs: version
 
@@ -353,21 +378,30 @@ jobs:
           )
           print(f"Checking {url}", flush=True)
 
-          for attempt in range(12):
+          max_attempts = 12
+          retry_interval = 15
+
+          for attempt in range(max_attempts):
+              print(f"Attempt {attempt + 1}/{max_attempts}", flush=True)
+
               try:
                   with urllib.request.urlopen(url, timeout=30) as response:
-                      actual = json.load(response)
+                      body = response.read().decode("utf-8")
+                      actual = json.loads(body)
 
                   if actual == expected:
-                      print(f"Deployment verified: {expected['tag']}")
+                      print(f"Deployment verified: {expected['tag']}", flush=True)
                       break
 
-                  print(f"Attempt {attempt + 1}: unexpected version")
+                  print(f"Attempt {attempt + 1}: unexpected deployed version", flush=True)
 
+              except json.JSONDecodeError as error:
+                  print(f"Attempt {attempt + 1}: Invalid JSON: {error}", flush=True)
               except Exception as error:
-                  print(f"Attempt {attempt + 1}: {error}")
+                  print(f"Attempt {attempt + 1}: Request failed: {error}", flush=True)
 
-              time.sleep(10)
+              if attempt < max_attempts - 1:
+                  time.sleep(retry_interval)
           else:
               raise SystemExit("QA deployment verification failed.")
           PY
@@ -431,21 +465,30 @@ jobs:
           )
           print(f"Checking {url}", flush=True)
 
-          for attempt in range(12):
+          max_attempts = 12
+          retry_interval = 15
+
+          for attempt in range(max_attempts):
+              print(f"Attempt {attempt + 1}/{max_attempts}", flush=True)
+
               try:
                   with urllib.request.urlopen(url, timeout=30) as response:
-                      actual = json.load(response)
+                      body = response.read().decode("utf-8")
+                      actual = json.loads(body)
 
                   if actual == expected:
-                      print(f"Deployment verified: {expected['tag']}")
+                      print(f"Deployment verified: {expected['tag']}", flush=True)
                       break
 
-                  print(f"Attempt {attempt + 1}: unexpected version")
+                  print(f"Attempt {attempt + 1}: unexpected deployed version", flush=True)
 
+              except json.JSONDecodeError as error:
+                  print(f"Attempt {attempt + 1}: Invalid JSON: {error}", flush=True)
               except Exception as error:
-                  print(f"Attempt {attempt + 1}: {error}")
+                  print(f"Attempt {attempt + 1}: Request failed: {error}", flush=True)
 
-              time.sleep(10)
+              if attempt < max_attempts - 1:
+                  time.sleep(retry_interval)
           else:
               raise SystemExit("PROD deployment verification failed.")
           PY
