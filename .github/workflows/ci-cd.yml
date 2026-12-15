@@ -32,6 +32,7 @@ on:
 
 jobs:
   build-and-test:
+    name: Build & test
     runs-on: ubuntu-latest
 
     permissions:
@@ -60,7 +61,7 @@ jobs:
         run: dotnet test Fonbec.Web.sln --configuration Release --no-build
 
   version:
-    # For PRs we don't need this or the following jobs.
+    # If it's not a PR, we don't need this or the following jobs.
     if: github.event_name != 'pull_request'
 
     name: Assign release version
@@ -191,6 +192,8 @@ jobs:
       needs.version.result == 'success' &&
       needs.version.outputs.skip_release != 'true'
     
+    name: Publish artifact
+    
     # Runs only after the build-and-test job succeeds; a failed build or test skips this job.
     needs: version
 
@@ -317,6 +320,7 @@ jobs:
           fi
 
   deploy-qa:
+    name: Deploy in QA
     needs: tag-release
     runs-on: ubuntu-latest
 
@@ -407,6 +411,7 @@ jobs:
           PY
 
   deploy-prod:
+    name: Deploy in PROD
     needs: deploy-qa
     runs-on: ubuntu-latest
 
