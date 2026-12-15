@@ -61,7 +61,7 @@ jobs:
         run: dotnet test Fonbec.Web.sln --configuration Release --no-build
 
   version:
-    # If it's not a PR, we don't need this or the following jobs.
+    # PRs only build and test; release versioning starts after changes reach main.
     if: github.event_name != 'pull_request'
 
     name: Assign release version
