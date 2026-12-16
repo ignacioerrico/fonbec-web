@@ -36,6 +36,9 @@ public sealed partial class NavMenu : ComponentBase, IDisposable
     [Inject]
     public NavigationManager NavigationManager { get; set; } = null!;
 
+    [Inject]
+    public IConfiguration Configuration { get; set; } = null!;
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationState { get; set; }
 
@@ -93,6 +96,16 @@ public sealed partial class NavMenu : ComponentBase, IDisposable
         _indicators = indicators;
         StateHasChanged();
     }
+
+    private string? DeploymentEnvironment =>
+        Configuration["DeploymentEnvironment"];
+
+    private bool ShowEnvironmentIndicator =>
+        !string.IsNullOrWhiteSpace(DeploymentEnvironment)
+        && !string.Equals(
+            DeploymentEnvironment,
+            "PROD",
+            StringComparison.OrdinalIgnoreCase);
 
     public void Dispose()
     {

@@ -45,6 +45,8 @@ public static class ConfigureServices
 
         services.AddMudExtensions();
 
+        services.AddSingleton<ReleaseInfoLoader>();
+
         services.AddScoped<IAuthorizationHandler, FonbecPermissionHandler>();
 
         // Registers a singleton List<PageAccessInfo> by reflecting over Blazor page components with PageMetadataAttribute;

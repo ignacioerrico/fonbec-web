@@ -434,6 +434,16 @@ body {
     background-color: var(--mud-palette-primary-hover);
 }
 
+.fonbec-nav-footer {
+    width: 100%;
+    text-align: center;
+}
+
+.fonbec-nav-footer .mud-typography {
+    width: 100%;
+    text-align: center;
+}
+
 /* Hidden until the Blazor script sets display:block after a circuit failure. */
 #blazor-error-ui {
     background: lightyellow;

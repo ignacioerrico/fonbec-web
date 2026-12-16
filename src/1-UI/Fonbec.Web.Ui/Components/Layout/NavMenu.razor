@@ -14,7 +14,13 @@
 @using Fonbec.Web.Ui.Components.Pages.StudentMessages
 @using Fonbec.Web.Ui.Components.Pages.Students
 @using Fonbec.Web.Ui.Components.Pages.Users
+@using Fonbec.Web.Ui.Configuration
+@using Fonbec.Web.Logic.Models.Navigation
+@using Fonbec.Web.Logic.Models.RecipientMessages
+@using System.Security.Claims
 @inject IStringLocalizer<SharedResources> L
+
+@inject ReleaseInfoLoader ReleaseInfo
 
 <MudNavMenu Class="d-flex flex-column" Style="height: 100%;">
     <div class="flex-grow-1" data-enhance-nav="@EnhancedNav">
@@ -258,4 +264,30 @@
             </MudNavLink>
         </NotAuthorized>
     </AuthorizeView>
+
+    @if (ReleaseInfo.Info.IsReleaseInfoPresent || ShowEnvironmentIndicator)
+    {
+        <div class="fonbec-nav-footer" data-enhance-nav="@EnhancedNav">
+            <MudDivider Class="mt-2" />
+
+            <MudLink Href="/acerca"
+                     Underline="Underline.None"
+                     Color="Color.Inherit"
+                     Style="display: block; width: 100%; background-color: var(--mud-palette-dark);">
+            <MudText Typo="Typo.caption"
+                    Class="mud-text-secondary py-2"
+                    Style="width: 100%; color: white;">
+                @if (ShowEnvironmentIndicator)
+                {
+                    <span>@DeploymentEnvironment · </span>
+                }
+
+                @if (ReleaseInfo.Info.IsReleaseInfoPresent)
+                {
+                    <span>FONBEC Web · v@(ReleaseInfo.Info.Version)</span>
+                }
+            </MudText>
+            </MudLink>
+        </div>
+    }
 </MudNavMenu>

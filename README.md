@@ -2,6 +2,8 @@
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ignacioerrico/fonbec-web/blob/main/LICENSE.txt)
 
+[![CI/CD Pipeline](https://github.com/ignacioerrico/fonbec-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/ignacioerrico/fonbec-web/actions/workflows/ci-cd.yml)
+
 ![Problem overview](doc/img/problem-overview.jpg)
 
 ## Problem statement
@@ -302,3 +304,38 @@ fallback behavior, testing and the phase 2 migration plan.
 The about page lists people from `src/1-UI/Fonbec.Web.Ui/Content/people.csv`.
 If you contributed to the project and want to be listed as a contributor, add
 a line with your data.
+
+### Version information
+
+The [CI/CD Pipeline](https://github.com/ignacioerrico/fonbec-web/blob/main/.github/workflows/ci-cd.yml)
+creates the file `src/1-UI/Fonbec.Web.Ui/wwwroot/version.json` with release
+metadata, that is read by the application.  We use [Semantic Versioning](https://semver.org/).
+
+For local development, to see version information (displayed in the footer of
+the nav bar and in the **About** page), create the file in your local
+development environment with this format:
+
+```json
+{
+  "version": "0.0.1",
+  "commit": "495833ac833a69606bc401aac347edbf0c2ae3d7",
+  "tag": "v0.0.1",
+  "releasedOn": "2026-12-13T11:56:05Z"
+}
+```
+
+If the `version.json` file is not found, no version information is displayed.
+
+Each commit to `main` updates the patch version.
+
+Use markers in your commit message to alter how the new version is determined.
+If the current version is `v.1.2.3`, then:
+
+| Marker | Resulting Version |
+|---|---|
+| `[skip release]` | `v.1.2.3` |
+| No marker | `v.1.2.4` |
+| `[version minor]` | `v.1.3.0` |
+| `[version major]` | `v.2.0.0` |
+
+Use `[skip release]` when updating documentation, for example.
