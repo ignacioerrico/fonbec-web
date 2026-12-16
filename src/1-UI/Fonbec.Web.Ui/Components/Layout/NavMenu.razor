@@ -1,4 +1,4 @@
-@using System.Security.Claims
+ï»¿@using System.Security.Claims
 @using Fonbec.Web.DataAccess.Constants
 @using Fonbec.Web.Logic.Constants
 @using Fonbec.Web.Logic.Models.Navigation
@@ -15,9 +15,6 @@
 @using Fonbec.Web.Ui.Components.Pages.Students
 @using Fonbec.Web.Ui.Components.Pages.Users
 @using Fonbec.Web.Ui.Configuration
-@using Fonbec.Web.Logic.Models.Navigation
-@using Fonbec.Web.Logic.Models.RecipientMessages
-@using System.Security.Claims
 @inject IStringLocalizer<SharedResources> L
 
 @inject ReleaseInfoLoader ReleaseInfo
@@ -279,12 +276,12 @@
                     Style="width: 100%; color: white;">
                 @if (ShowEnvironmentIndicator)
                 {
-                    <span>@DeploymentEnvironment · </span>
+                    <span>@DeploymentEnvironment &middot; </span>
                 }
 
                 @if (ReleaseInfo.Info.IsReleaseInfoPresent)
                 {
-                    <span>FONBEC Web · v@(ReleaseInfo.Info.Version)</span>
+                    <span>FONBEC Web &middot; v@(ReleaseInfo.Info.Version)</span>
                 }
             </MudText>
             </MudLink>
