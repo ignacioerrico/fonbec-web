@@ -10,7 +10,7 @@ public static class LocalizationSetup
     {
         services.AddLocalization(o => o.ResourcesPath = "Resources");
         // Stateless: translations read CurrentUICulture at lookup time, not registration time.
-        services.AddSingleton<MudLocalizer, FonbecMudLocalizer>();
+        services.AddTransient<MudLocalizer, FonbecMudLocalizer>();
         services.Configure<RequestLocalizationOptions>(options =>
         {
             options.DefaultRequestCulture = new RequestCulture("es-AR", "es");
