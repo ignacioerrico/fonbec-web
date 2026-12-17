@@ -4,7 +4,7 @@
 @using Fonbec.Web.Logic.Email
 @inherits AuthenticationRequiredComponentBase
 
-<PageHeader Title="Configuración de la filial" />
+<PageHeader Title="@L["ChapterSettings"]" />
 
 <LoadingIndicator Loading="Loading" />
 
@@ -14,21 +14,21 @@
         @if (_shareReportCards is bool shareReportCards)
         {
             <MudPaper Class="pa-4" Elevation="2">
-                <MudText Typo="Typo.h6" GutterBottom="true">Boletines y libretas universitarias</MudText>
+                <MudText Typo="Typo.h6" GutterBottom="true">@L["ReportCardsAndTranscripts"]</MudText>
                 <MudRadioGroup T="bool" Value="shareReportCards" ValueChanged="OnShareReportCardsChanged" Disabled="_savingReportCards">
                     <MudRadio Value="true" Color="Color.Primary">
                         <MudStack Spacing="1">
-                            <MudText>Compartirlos con los padrinos al aprobarlos</MudText>
+                            <MudText>@L["ShareWithSponsorsWhenApproved"]</MudText>
                             <MudText Typo="Typo.body2" Class="mud-text-secondary">
-                                Aparecen en el historial y se envía un correo.
+                                @L["ShareWithSponsorsWhenApprovedDescription"]
                             </MudText>
                         </MudStack>
                     </MudRadio>
                     <MudRadio Value="false" Color="Color.Primary">
                         <MudStack Spacing="1">
-                            <MudText>No compartirlos al aprobarlos</MudText>
+                            <MudText>@L["DoNotShareWithSponsorsWhenApproved"]</MudText>
                             <MudText Typo="Typo.body2" Class="mud-text-secondary">
-                                El documento queda aprobado para la filial. Los padrinos y las empresas no lo ven ni reciben un correo, sin importar quién lo apruebe.
+                                @L["DoNotShareWithSponsorsWhenApprovedDescription"]
                             </MudText>
                         </MudStack>
                     </MudRadio>
@@ -37,21 +37,21 @@
         }
 
         <MudPaper Class="pa-4" Elevation="2">
-            <MudText Typo="Typo.h6" GutterBottom="true">Cuando se rechaza un documento</MudText>
+            <MudText Typo="Typo.h6" GutterBottom="true">@L["WhenRejectingADocument"]</MudText>
             <MudRadioGroup T="DocumentRejectionBehavior" Value="behavior" ValueChanged="OnBehaviorChanged" Disabled="_saving">
                 <MudRadio Value="DocumentRejectionBehavior.ReturnToFacilitator" Color="Color.Primary">
                     <MudStack Spacing="1">
-                        <MudText>Devolver al mediador y avisarle por correo</MudText>
+                        <MudText>@L["ReturnToFacilitator"]</MudText>
                         <MudText Typo="Typo.body2" Class="mud-text-secondary">
-                            El mediador ve el motivo en Mis becarios y puede volver a subirlo.
+                            @L["ReturnToFacilitatorDescription"]
                         </MudText>
                     </MudStack>
                 </MudRadio>
                 <MudRadio Value="DocumentRejectionBehavior.HoldForManager" Color="Color.Primary">
                     <MudStack Spacing="1">
-                        <MudText>El coordinador decide si se comparte o se devuelve</MudText>
+                        <MudText>@L["ManagerDecidesToApproveOrReject"]</MudText>
                         <MudText Typo="Typo.body2" Class="mud-text-secondary">
-                            El documento queda en Documentos rechazados. El mediador no lo ve como rechazado hasta que se lo devuelvas.
+                            @L["ManagerDecidesToApproveOrRejectDescription"]
                         </MudText>
                     </MudStack>
                 </MudRadio>
@@ -61,12 +61,12 @@
         @if (_emailSettings is not null)
         {
             <MudPaper Class="pa-4" Elevation="2">
-                <MudText Typo="Typo.h6" GutterBottom="true">Mensajes de correo</MudText>
+                <MudText Typo="Typo.h6" GutterBottom="true">@L["EmailMessages"]</MudText>
                 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">
-                    El texto del asunto se agrega, con un espacio, delante del asunto de todos los correos de la filial.
+                    @L["SubjectTextAppendDescription"]
                 </MudText>
                 <MudTextField @bind-Value="_emailSettings.SubjectPrefix"
-                              Label="Texto del asunto"
+                              Label="@L["SubjectText"]"
                               MaxLength="50"
                               Counter="50"
                               Immediate="true"
@@ -78,12 +78,12 @@
                         <MudExpansionPanel Text="@message.Name" @key="message.Kind">
                             <MudStack Spacing="2">
                                 <p class="mud-typography mud-typography-body2">
-                                    <strong>Cuando se envía:</strong> @message.WhenSent
+                                    <strong>@L["WhenItIsSent"]:</strong> @message.WhenSent
                                 </p>
                                 <p class="mud-typography mud-typography-body2">
-                                    <strong>A quién:</strong> @message.Recipients
+                                    <strong>@L["ToWhomItIsSent"]</strong> @message.Recipients
                                 </p>
-                                <MudText Typo="Typo.subtitle2">Marcadores</MudText>
+                                <MudText Typo="Typo.subtitle2">@L["Placeholders"]</MudText>
                                 @foreach (var placeholder in message.Placeholders)
                                 {
                                     <p class="mud-typography mud-typography-body2">
@@ -91,14 +91,14 @@
                                     </p>
                                 }
                                 <MudTextField @bind-Value="message.Subject"
-                                              Label="Asunto"
+                                              Label="@L["Subject"]"
                                               MaxLength="200"
                                               Counter="200"
                                               Immediate="true"
                                               Disabled="_savingMessages" />
                                 <div class="email-template-body">
                                     <MudTextField @bind-Value="message.Body"
-                                                  Label="Cuerpo"
+                                                  Label="@L["Body"]"
                                                   Lines="10"
                                                   MaxLength="4000"
                                                   Counter="4000"
@@ -109,7 +109,7 @@
                                            Color="Color.Secondary"
                                            Disabled="_savingMessages"
                                            OnClick="@(() => RestoreDefault(message))">
-                                    Restaurar predeterminado
+                                    @L["ResetToDefaults"]
                                 </MudButton>
                             </MudStack>
                         </MudExpansionPanel>
@@ -121,7 +121,7 @@
                            Color="Color.Primary"
                            Disabled="_savingMessages"
                            OnClick="SaveMessagesAsync">
-                    Guardar mensajes
+                    @L["SaveMessages"]
                 </MudButton>
             </MudPaper>
         }
