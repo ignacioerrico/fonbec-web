@@ -1,7 +1,6 @@
 @using Fonbec.Web.DataAccess.Constants
 @using Fonbec.Web.Logic.Util
 @inherits AuthenticationRequiredComponentBase
-@inject IStringLocalizer<SharedResources> L
 
 <PageHeader Title="@Title" />
 
@@ -50,4 +49,4 @@
     </MudButton>
 </MudStack>
 
-<LoadingIndicator Loading="_saving" LoadingText="@L["Saving"]" />
+<LoadingIndicator Loading="_saving" LoadingText="@L["SavingData"]" />

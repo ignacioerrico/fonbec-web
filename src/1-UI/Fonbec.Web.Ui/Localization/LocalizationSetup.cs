@@ -28,19 +28,31 @@ public static class LocalizationSetup
         return app.Use(async (context, next) =>
         {
             if (CultureInfo.CurrentCulture.Name == "es")
+            {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-AR");
+            }
 
             // Carry explicit dev language choices across SSR posts, redirects and
             // the Interactive Server connection without adding a profile setting.
             var requested = context.Request.Query["culture"].ToString();
             if (requested is "es" or "es-AR" or "en")
             {
+                var requestCulture = new RequestCulture(CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+                var value = CookieRequestCultureProvider.MakeCookieValue(requestCulture);
+                var options = new CookieOptions
+                {
+                    HttpOnly = true,
+                    IsEssential = true,
+                    SameSite = SameSiteMode.Lax,
+                    Secure = context.Request.IsHttps,
+                    Path = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "/"
+                };
+
                 context.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
-                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(
-                        CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture)),
-                    new CookieOptions { HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax,
-                        Secure = context.Request.IsHttps, Path = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "/" });
+                    value,
+                    options);
             }
+
             await next(context);
         });
     }

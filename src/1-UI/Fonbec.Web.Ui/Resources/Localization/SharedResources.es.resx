@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <data name="About" xml:space="preserve">
     <value>Acerca</value>
@@ -225,7 +225,7 @@
   <data name="OtherSignIn" xml:space="preserve">
     <value>O iniciá sesión con otro servicio</value>
   </data>
-  <data name="PagerInfo" xml:space="preserve">
+  <data name="PagerInfoFormat" xml:space="preserve">
     <value>{first_item}-{last_item} de {all_items}</value>
   </data>
   <data name="Password" xml:space="preserve">
@@ -654,7 +654,7 @@
   <data name="Create" xml:space="preserve">
     <value>Crear</value>
   </data>
-  <data name="Saving" xml:space="preserve">
+  <data name="SavingData" xml:space="preserve">
     <value>Guardando los datos</value>
   </data>
   <data name="NoAssignedChapter" xml:space="preserve">
@@ -677,5 +677,185 @@
   </data>
   <data name="OnePending" xml:space="preserve">
     <value>{0} pendiente</value>
+  </data>
+  <data name="AboutThisApp" xml:space="preserve">
+    <value>Acerca de esta aplicación</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="ReleaseDate" xml:space="preserve">
+    <value>Fecha de publicación</value>
+  </data>
+  <data name="AboutThisAppBody" xml:space="preserve">
+    <value>FONBEC Web es una aplicación desarrollada por un equipo de voluntarios. Automatiza la distribución de cartas entre becarios y padrinos, y permite que coordinadores, mediadores y revisores puedan enfocarse en su rol, simplificándoles el trabajo.</value>
+  </data>
+  <data name="TheTeam" xml:space="preserve">
+    <value>El equipo</value>
+  </data>
+  <data name="ChapterCreate" xml:space="preserve">
+    <value>Alta de filial</value>
+  </data>
+  <data name="EmptyChapters" xml:space="preserve">
+    <value>No hay filiales.</value>
+  </data>
+  <data name="ChapterName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Agregar</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Administrar</value>
+  </data>
+  <data name="AddManager" xml:space="preserve">
+    <value>Agregar coordinador</value>
+  </data>
+  <data name="NoChangesHaveBeenMade" xml:space="preserve">
+    <value>No se realizaron cambios.</value>
+  </data>
+  <data name="UpdateChapterFailed" xml:space="preserve">
+    <value>No se pudo actualizar la filial.</value>
+  </data>
+  <data name="ManagerHasNotBeenAssignedChapter" xml:space="preserve">
+    <value>El coordinador no tiene una filial asignada.</value>
+  </data>
+  <data name="BehaviorSaved" xml:space="preserve">
+    <value>Se guardó el comportamiento.</value>
+  </data>
+  <data name="ConfigurationSaved" xml:space="preserve">
+    <value>Se guardó la configuración.</value>
+  </data>
+  <data name="MessagesSaved" xml:space="preserve">
+    <value>Se guardaron los mensajes.</value>
+  </data>
+  <data name="ReportCardsAndTranscripts" xml:space="preserve">
+    <value>Boletines y libretas universitarias</value>
+  </data>
+  <data name="ShareWithSponsorsWhenApproved" xml:space="preserve">
+    <value>Compartirlos con los padrinos al aprobarlos</value>
+  </data>
+  <data name="ShareWithSponsorsWhenApprovedDescription" xml:space="preserve">
+    <value>Aparecen en el historial y se envía un correo.</value>
+  </data>
+  <data name="DoNotShareWithSponsorsWhenApproved" xml:space="preserve">
+    <value>No compartirlos al aprobarlos</value>
+  </data>
+  <data name="DoNotShareWithSponsorsWhenApprovedDescription" xml:space="preserve">
+    <value>El documento queda aprobado para la filial. Los padrinos y las empresas no lo ven ni reciben un correo, sin importar quién lo apruebe.</value>
+  </data>
+  <data name="WhenRejectingADocument" xml:space="preserve">
+    <value>Cuando se rechaza un documento</value>
+  </data>
+  <data name="ReturnToFacilitator" xml:space="preserve">
+    <value>Devolver al mediador y avisarle por correo</value>
+  </data>
+  <data name="ReturnToFacilitatorDescription" xml:space="preserve">
+    <value>El mediador ve el motivo en Mis becarios y puede volver a subirlo.</value>
+  </data>
+  <data name="ManagerDecidesToApproveOrReject" xml:space="preserve">
+    <value>El coordinador decide si se comparte o se devuelve</value>
+  </data>
+  <data name="ManagerDecidesToApproveOrRejectDescription" xml:space="preserve">
+    <value>El documento queda en Documentos rechazados. El mediador no lo ve como rechazado hasta que se lo devuelvas.</value>
+  </data>
+  <data name="SubjectTextAppendDescription" xml:space="preserve">
+    <value>El texto del asunto se agrega, con un espacio, delante del asunto de todos los correos de la filial.</value>
+  </data>
+  <data name="SubjectText" xml:space="preserve">
+    <value>Texto del asunto</value>
+  </data>
+  <data name="WhenItIsSent" xml:space="preserve">
+    <value>Cuando se envía:</value>
+  </data>
+  <data name="ToWhomItIsSent" xml:space="preserve">
+    <value>A quién:</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Restaurar predeterminado</value>
+  </data>
+  <data name="SaveMessages" xml:space="preserve">
+    <value>Guardar mensajes</value>
+  </data>
+  <data name="Placeholders" xml:space="preserve">
+    <value>Marcadores</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Asunto</value>
+  </data>
+  <data name="Body" xml:space="preserve">
+    <value>Cuerpo</value>
+  </data>
+  <data name="EmailMessages" xml:space="preserve">
+    <value>Mensajes de correo</value>
+  </data>
+  <data name="ThisFieldIsRequired" xml:space="preserve">
+    <value>Este es un campo obligatorio.</value>
+  </data>
+  <data name="StudentCouldNotBeCreated" xml:space="preserve">
+    <value>No se pudo crear el becario.</value>
+  </data>
+  <data name="CreateStudent" xml:space="preserve">
+    <value>Alta de becario</value>
+  </data>
+  <data name="FullViewTooltip" xml:space="preserve">
+    <value>Muestra nivel, notas y evaluación</value>
+  </data>
+  <data name="FullView" xml:space="preserve">
+    <value>Vista completa</value>
+  </data>
+  <data name="EmptyStudents" xml:space="preserve">
+    <value>No hay becarios.</value>
+  </data>
+  <data name="ActiveOrUpcomingSponsorsOnly" xml:space="preserve">
+    <value>Cuenta padrinos vigentes o por comenzar. Los finalizados no se incluyen.</value>
+  </data>
+  <data name="sponsor" xml:space="preserve">
+    <value>padrino</value>
+  </data>
+  <data name="Grades" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="AverageOfSpellingLegibilityAndContents" xml:space="preserve">
+    <value>Promedio de ortografía, legibilidad y contenido</value>
+  </data>
+  <data name="Assessment" xml:space="preserve">
+    <value>Evaluación</value>
+  </data>
+  <data name="ViewSponsorships" xml:space="preserve">
+    <value>Ver apadrinamientos de {0}</value>
+  </data>
+  <data name="DocumentHistory" xml:space="preserve">
+    <value>Historial de documentos</value>
+  </data>
+  <data name="UploadDocument" xml:space="preserve">
+    <value>Subir documento</value>
+  </data>
+  <data name="Average" xml:space="preserve">
+    <value>Promedio</value>
+  </data>
+  <data name="Spelling" xml:space="preserve">
+    <value>Ortografía</value>
+  </data>
+  <data name="Legibility" xml:space="preserve">
+    <value>Legibilidad</value>
+  </data>
+  <data name="Contents" xml:space="preserve">
+    <value>Contenido</value>
+  </data>
+  <data name="Evolution" xml:space="preserve">
+    <value>Evolución</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>No hay resultados.</value>
+  </data>
+  <data name="StudentSuccessfullyUpdated" xml:space="preserve">
+    <value>Becario actualizado correctamente.</value>
+  </data>
+  <data name="StudentCouldNotBeUpdated" xml:space="preserve">
+    <value>No se pudo actualizar el becario.</value>
+  </data>
+  <data name="UnableToUploadDocumentForStudent" xml:space="preserve">
+    <value>No se puede subir el documento para este becario.</value>
   </data>
 </root>

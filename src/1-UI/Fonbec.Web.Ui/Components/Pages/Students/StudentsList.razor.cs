@@ -124,11 +124,11 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
             {
                 // Update timestamp in UI
                 _viewModels.Single(vm => vm.StudentId == modifiedViewModel.StudentId).LastUpdatedOnUtc = DateTime.Now;
-                Snackbar.Add("Becario actualizado correctamente.", Severity.Success);
+                Snackbar.Add(L["StudentSuccessfullyUpdated"], Severity.Success);
             }
             else
             {
-                Snackbar.Add("No se pudo actualizar el becario.", Severity.Error);
+                Snackbar.Add(L["StudentCouldNotBeUpdated"], Severity.Error);
                 RevertItemChanges(modifiedViewModel.StudentId);
             }
         }
@@ -152,11 +152,11 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
         }
     }
 
-    private static List<ChartSeries> AssessmentSeries(LetterAssessmentSummaryViewModel assessment) =>
+    private List<ChartSeries> AssessmentSeries(LetterAssessmentSummaryViewModel assessment) =>
     [
-        new() { Name = "Ortografía", Data = assessment.SpellingByPlan },
-        new() { Name = "Legibilidad", Data = assessment.PenmanshipByPlan },
-        new() { Name = "Contenido", Data = assessment.ContentByPlan },
+        new() { Name = L["Spelling"], Data = assessment.SpellingByPlan },
+        new() { Name = L["Legibility"], Data = assessment.PenmanshipByPlan },
+        new() { Name = L["Contents"], Data = assessment.ContentByPlan },
     ];
 
     private static string ReportCardAssessmentTooltip(LatestReportCardAssessmentViewModel assessment)
@@ -176,7 +176,7 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
     {
         if (FonbecClaim.ChapterId is not { } managerChapterId)
         {
-            Snackbar.Add("No se puede subir el documento para este becario.", Severity.Error);
+            Snackbar.Add(L["UnableToUploadDocumentForStudent"], Severity.Error);
             return;
         }
 
@@ -187,6 +187,6 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
             { d => d.ManagerChapterId, managerChapterId },
         };
 
-        await DialogService.ShowAsync<ManagerUploadTypePickerDialog>("Subir documento", parameters);
+        await DialogService.ShowAsync<ManagerUploadTypePickerDialog>(L["UploadDocument"], parameters);
     }
 }

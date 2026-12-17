@@ -7,37 +7,36 @@
 @attribute [AllowAnonymous]
 @layout PublicLayout
 
+@inject IStringLocalizer<SharedResources> L
 @inject IWebHostEnvironment Environment
 @inject ReleaseInfoLoader ReleaseInfo
 
-<PageTitle>Acerca de esta aplicación</PageTitle>
+<PageTitle>@L["AboutThisApp"]</PageTitle>
 
-<InfoPageHeader Title="Acerca de esta aplicación" Current="InfoPageHeader.InfoPage.About" />
+<InfoPageHeader Title="@L["AboutThisApp"]" Current="InfoPageHeader.InfoPage.About" />
 
 @if (ReleaseInfo.Info.IsReleaseInfoPresent)
 {
     <MudText Typo="Typo.body1" Class="mb-2">
-        <strong>Versión</strong>:
+        <strong>@L["Version"]</strong>:
         @ReleaseInfo.Info.Version
     </MudText>
 
     <MudText Typo="Typo.body1" Class="mb-4">
-        <strong>Fecha de publicación</strong>:
+        <strong>@L["ReleaseDate"]</strong>:
         @ReleaseInfo.Info.ReleasedOn.ToString("d 'de' MMMM 'de' yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR")).
     </MudText>
 }
 
 <MudText Typo="Typo.body1" Class="mb-4">
-    FONBEC Web es una aplicación desarrollada por un equipo de voluntarios. Automatiza la distribución de
-    cartas entre becarios y padrinos, y permite que coordinadores, mediadores y revisores puedan enfocarse
-    en su rol, simplificándoles el trabajo.
+    @L["AboutThisAppBody"]
 </MudText>
 
 <MudLink Href="http://www.fonbec.org.ar/" Target="_blank">www.fonbec.org.ar</MudLink>
 
 @if (_people.Count > 0)
 {
-    <MudText Typo="Typo.h5" Class="mt-8 mb-4">El equipo</MudText>
+    <MudText Typo="Typo.h5" Class="mt-8 mb-4">@L["TheTeam"]</MudText>
     <MudStack Spacing="4">
         @foreach (var person in _people)
         {

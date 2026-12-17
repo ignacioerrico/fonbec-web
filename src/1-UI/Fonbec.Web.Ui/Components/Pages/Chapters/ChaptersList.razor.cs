@@ -84,12 +84,12 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
         current.SponsorCount = updated.SponsorCount;
     }
 
-    private static string AddTitle(string role) => role switch
+    private string AddTitle(string role) => role switch
     {
-        FonbecRole.Manager => "Agregar coordinador",
-        FonbecRole.Uploader => "Agregar mediador",
-        FonbecRole.Reviewer => "Agregar revisor",
-        _ => "Agregar usuario",
+        FonbecRole.Manager => L["AddManager"],
+        FonbecRole.Uploader => L["AddFacilitator"],
+        FonbecRole.Reviewer => L["AddReviewer"],
+        _ => L["AddUser"],
     };
 
     private sealed record StaffGroup(
@@ -114,7 +114,7 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
-            Snackbar.Add("No se realizaron cambios.", Severity.Info);
+            Snackbar.Add(L["NoChangesHaveBeenMade"], Severity.Info);
             return;
         }
 
@@ -133,7 +133,7 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
 
         if (!result.AnyAffectedRows)
         {
-            Snackbar.Add("No se pudo actualizar la filial.", Severity.Error);
+            Snackbar.Add(L["UpdateChapterFailed"], Severity.Error);
             RevertItemChanges(modifiedViewModel.ChapterId);
             return;
         }

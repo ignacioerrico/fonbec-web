@@ -4,7 +4,6 @@
 @using Fonbec.Web.Logic.Util
 @using Fonbec.Web.Ui.Authorization
 @inherits AuthenticationRequiredComponentBase
-@inject IStringLocalizer<SharedResources> L
 
 <PageHeader Title="@Title" />
 
@@ -198,7 +197,7 @@
             }
         </ChildRowContent>
         <PagerContent>
-            <MudDataGridPager T="UsersListViewModel" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            <MudDataGridPager T="UsersListViewModel" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfoFormat"]" />
         </PagerContent>
     </MudDataGrid>
 }

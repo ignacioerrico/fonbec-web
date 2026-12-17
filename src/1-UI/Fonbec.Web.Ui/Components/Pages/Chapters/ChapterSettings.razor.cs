@@ -39,7 +39,7 @@ public partial class ChapterSettings : AuthenticationRequiredComponentBase
     {
         if (FonbecClaim.ChapterId is not int chapterId)
         {
-            Snackbar.Add("El coordinador no tiene una filial asignada.", Severity.Error);
+            Snackbar.Add(L["ManagerHasNotBeenAssignedChapter"], Severity.Error);
             NavigationManager.NavigateTo(NavRoutes.Home);
             return;
         }
@@ -77,7 +77,7 @@ public partial class ChapterSettings : AuthenticationRequiredComponentBase
 
         _behavior = behavior;
         NavMenuRefresh.NotifyChanged();
-        Snackbar.Add("Se guardó el comportamiento.", Severity.Success);
+        Snackbar.Add(L["BehaviorSaved"], Severity.Success);
     }
 
     private async Task OnShareReportCardsChanged(bool share)
@@ -99,7 +99,7 @@ public partial class ChapterSettings : AuthenticationRequiredComponentBase
         }
 
         _shareReportCards = share;
-        Snackbar.Add("Se guardó la configuración.", Severity.Success);
+        Snackbar.Add(L["ConfigurationSaved"], Severity.Success);
     }
 
     private void RestoreDefault(ChapterEmailTemplateEditor message)
@@ -141,6 +141,6 @@ public partial class ChapterSettings : AuthenticationRequiredComponentBase
             return;
         }
 
-        Snackbar.Add("Se guardaron los mensajes.", Severity.Success);
+        Snackbar.Add(L["MessagesSaved"], Severity.Success);
     }
 }

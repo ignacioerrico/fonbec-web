@@ -1,8 +1,10 @@
 ﻿using Fonbec.Web.DataAccess.Entities.Enums;
 using Fonbec.Web.Ui.Constants;
+using Fonbec.Web.Ui.Localization;
 using Fonbec.Web.Ui.Models;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.Localization;
 using MudBlazor;
 using System.Security.Claims;
 
@@ -26,6 +28,9 @@ public abstract class AuthenticationRequiredComponentBase : ComponentBase
 
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = null!;
+
+    [Inject]
+    protected IStringLocalizer<SharedResources> L { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {

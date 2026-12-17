@@ -57,7 +57,7 @@ public partial class ChapterCreate : AuthenticationRequiredComponentBase
         var result = await ChapterService.CreateChapterAsync(createChapterInputModel);
         if (!result.AnyAffectedRows)
         {
-            Snackbar.Add("No se pudo crear el becario.", Severity.Error);
+            Snackbar.Add(L["StudentCouldNotBeCreated"], Severity.Error);
         }
 
         _saving = false;

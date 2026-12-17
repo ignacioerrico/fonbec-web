@@ -4,17 +4,17 @@
 
 @using Fonbec.Web.DataAccess.Constants
 
-<PageHeader Title="Alta de filial" />
+<PageHeader Title="@L["ChapterCreate"]" />
 
 <LoadingIndicator Loading="Loading" />
 
 <MudForm @bind-IsValid="@_formValidationSucceeded">
-	<MudTextField T="string" Label="Nombre" @ref="_mudTextFieldName" @bind-Value="_bindModel.ChapterName" Immediate="true"
-	              Required="true" RequiredError="Este es un campo obligatorio."
+	<MudTextField T="string" Label="@L["ChapterName"]" @ref="_mudTextFieldName" @bind-Value="_bindModel.ChapterName" Immediate="true"
+	              Required="true" RequiredError="@L["ThisFieldIsRequired"]"
 	              MaxLength="MaxLength.Chapter.Name"
 				  OnKeyDown="OnKeyDownAsync" />
 
-	<MudTextField T="string" Label="Información adicional" @bind-Value="_bindModel.ChapterNotes" Immediate="true"
+	<MudTextField T="string" Label="@L["AdditionalInformation"]" @bind-Value="_bindModel.ChapterNotes" Immediate="true"
 				  Required="false"
 				  MaxLength="MaxLength.Auditable.Notes"
 				  OnKeyDown="OnKeyDownAsync" />
@@ -23,12 +23,12 @@
 <MudStack Row="true" Class="pt-4">
 	<MudButton OnClick="Save" Disabled="SaveButtonDisabled"
 	           Variant="Variant.Filled" Color="Color.Primary">
-		Crear
+		@L["Create"]
 	</MudButton>
 	<MudButton Href="@NavRoutes.Chapters"
 	           Variant="Variant.Filled" Color="Color.Default" Class="ms-4">
-		Cancelar
+		@L["Cancel"]
 	</MudButton>
 </MudStack>
 
-<LoadingIndicator Loading="_saving" LoadingText="Guardando los datos" />
+<LoadingIndicator Loading="_saving" LoadingText="@L["SavingData"]" />
