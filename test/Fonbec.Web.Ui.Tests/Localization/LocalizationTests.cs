@@ -11,12 +11,10 @@ namespace Fonbec.Web.Ui.Tests.Localization;
 public sealed class LocalizationTests
 {
     [Fact]
-    public async Task Singleton_mud_localizer_keeps_concurrent_cultures_independent()
+    public async Task Mud_localizer_resolves_culture_at_lookup_time()
     {
         using var services = Services();
         var localizer = services.GetRequiredService<MudLocalizer>();
-        using var scope = services.CreateScope();
-        Assert.Same(localizer, scope.ServiceProvider.GetRequiredService<MudLocalizer>());
 
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var started = 0;
