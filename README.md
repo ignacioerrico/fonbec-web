@@ -295,9 +295,7 @@ does not reveal the correct name.
 ### UI localization
 
 Spanish is the default UI language. Open `/?culture=en` for English development
-or `/?culture=es` to return to Spanish, using a full page load. See
-[UI localization](docs/localization.md) for resource conventions, pilot coverage,
-fallback behavior, testing and the phase 2 migration plan.
+or `/?culture=es` to return to Spanish, using a full page load.
 
 ### About page
 
