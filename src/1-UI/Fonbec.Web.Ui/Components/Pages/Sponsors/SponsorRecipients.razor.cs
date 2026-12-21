@@ -54,7 +54,7 @@ public partial class SponsorRecipients : AuthenticationRequiredComponentBase
         }
 
         _validatedOnce = true;
-        await _form.Validate();
+        await _form.ValidateAsync();
         StateHasChanged();
     }
 
@@ -108,7 +108,7 @@ public partial class SponsorRecipients : AuthenticationRequiredComponentBase
             return;
         }
 
-        await _form.Validate();
+        await _form.ValidateAsync();
     }
 
     private async Task Save()
@@ -118,7 +118,7 @@ public partial class SponsorRecipients : AuthenticationRequiredComponentBase
             return;
         }
 
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!_form.IsValid)
         {
             return;

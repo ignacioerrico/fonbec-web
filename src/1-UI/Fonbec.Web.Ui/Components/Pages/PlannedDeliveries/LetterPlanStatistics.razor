@@ -64,7 +64,7 @@
                     {
                         <MudChart ChartType="ChartType.Bar"
                                   ChartSeries="@SingleSeries(_viewModel.RejectionsByReviewer.Counts)"
-                                  XAxisLabels="@_viewModel.RejectionsByReviewer.Labels"
+                                  ChartLabels="@_viewModel.RejectionsByReviewer.Labels"
                                   Width="100%"
                                   Height="280px" />
                     }
@@ -85,7 +85,7 @@
                     {
                         <MudChart ChartType="ChartType.StackedBar"
                                   ChartSeries="@ActivitySeries(_viewModel.ReviewerActivity)"
-                                  XAxisLabels="@_viewModel.ReviewerActivity.Labels"
+                                  ChartLabels="@_viewModel.ReviewerActivity.Labels"
                                   Width="100%"
                                   Height="280px" />
                     }
@@ -118,7 +118,7 @@
                     {
                         <MudChart ChartType="ChartType.Bar"
                                   ChartSeries="@ScoreSeries(_viewModel.Scores)"
-                                  XAxisLabels="@_viewModel.Scores.Labels"
+                                  ChartLabels="@_viewModel.Scores.Labels"
                                   Width="100%"
                                   Height="280px" />
                     }
@@ -139,7 +139,7 @@
         {
             <MudChart ChartType="ChartType.Bar"
                       ChartSeries="@SingleSeries(chart.Counts)"
-                      XAxisLabels="@chart.Labels"
+                      ChartLabels="@chart.Labels"
                       Width="100%"
                       Height="280px" />
             if (chart.MedianText is not null)
@@ -167,9 +167,10 @@
     {
         if (chart.HasData)
         {
-            <MudChart ChartType="ChartType.Donut"
-                      InputData="@chart.Counts"
-                      InputLabels="@chart.Labels"
+            <MudChart T="double"
+                      ChartType="ChartType.Donut"
+                      ChartSeries="@chart.Counts.AsChartDataSet()"
+                      ChartLabels="@chart.Labels"
                       Width="100%"
                       Height="280px" />
         }

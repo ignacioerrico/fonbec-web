@@ -93,11 +93,12 @@ else
                             else
                             {
                                 <MudMenu Dense="true" AnchorOrigin="Origin.BottomCenter">
-                                    <ActivatorContent>
+                                    <ActivatorContent Context="menuContext">
                                         <MudTooltip Text="Subir carta" Arrow="true" Placement="Placement.Right">
                                             <MudIconButton Icon="@Icons.Material.Filled.Upload"
                                                            Color="Color.Primary"
                                                            Size="Size.Small"
+                                                           OnClick="@menuContext.ToggleAsync"
                                                            aria-label="Subir carta" />
                                         </MudTooltip>
                                     </ActivatorContent>
@@ -268,9 +269,13 @@ else
                     else
                     {
                         <MudMenu>
-                            <ActivatorContent>
-                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Mail"
-                                           EndIcon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small">
+                            <ActivatorContent Context="menuContext">
+                                <MudButton Variant="Variant.Filled"
+                                           Color="Color.Primary"
+                                           StartIcon="@Icons.Material.Filled.Mail"
+                                           Size="Size.Small"
+                                           OnClick="@menuContext.ToggleAsync"
+                                           EndIcon="@Icons.Material.Filled.ArrowDropDown">
                                     Subir carta
                                 </MudButton>
                             </ActivatorContent>

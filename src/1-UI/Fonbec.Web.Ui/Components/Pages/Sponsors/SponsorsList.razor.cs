@@ -79,12 +79,12 @@ public partial class SponsorsList : AuthenticationRequiredComponentBase
     private void StartedEditingItem(SponsorsListViewModel originalViewModel) =>
        _originalViewModel = originalViewModel.DeepClone();
 
-    private async Task CommittedItemChangesAsync(SponsorsListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(SponsorsListViewModel modifiedViewModel)
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add("No se realizaron cambios.", Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updateSponsorInputModel = new UpdateSponsorInputModel(
@@ -117,6 +117,8 @@ public partial class SponsorsList : AuthenticationRequiredComponentBase
             Snackbar.Add("No se pudo actualizar el padrino.", Severity.Error);
             RevertItemChanges(modifiedViewModel.SponsorId);
         }
+
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int sponsorId)

@@ -48,12 +48,12 @@ public partial class CompaniesList : AuthenticationRequiredComponentBase
     private void StartedEditingItem(CompaniesListViewModel originalViewModel) =>
         _originalViewModel = originalViewModel.DeepClone();
 
-    private async Task CommittedItemChangesAsync(CompaniesListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(CompaniesListViewModel modifiedViewModel)
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add("No se realizaron cambios.", Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         if (modifiedViewModel.CompanyName != _originalViewModel.CompanyName
@@ -61,7 +61,7 @@ public partial class CompaniesList : AuthenticationRequiredComponentBase
         {
             Snackbar.Add("Ya existe una empresa con ese nombre.", Severity.Error);
             RevertItemChanges(modifiedViewModel.CompanyId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updateCompanyInputModel = new UpdateCompanyInputModel(
@@ -83,12 +83,14 @@ public partial class CompaniesList : AuthenticationRequiredComponentBase
         {
             Snackbar.Add("No se pudo actualizar la empresa.", Severity.Error);
             RevertItemChanges(modifiedViewModel.CompanyId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updated = _viewModels.Single(vm => vm.CompanyId == modifiedViewModel.CompanyId);
         updated.LastUpdatedOnUtc = DateTime.Now;
         updated.Notes = modifiedViewModel.CompanyNotes;
+
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int companyId)

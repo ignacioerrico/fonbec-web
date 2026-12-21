@@ -142,7 +142,7 @@ public partial class UserManage : AuthenticationRequiredComponentBase
             return;
         }
 
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!_formIsValid)
         {
             return;
@@ -206,7 +206,7 @@ public partial class UserManage : AuthenticationRequiredComponentBase
             return;
         }
 
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "¡Atención!",
             $"¿Estás seguro de que querés deshabilitar al usuario {_user.FirstName} {_user.LastName}?",
             yesText: "Sí",
@@ -253,7 +253,7 @@ public partial class UserManage : AuthenticationRequiredComponentBase
             return;
         }
 
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "¡Atención!",
             $"Estás por restablecer la contraseña del usuario {_user.FirstName} {_user.LastName} (ID {UserId}). El usuario va a recibir su nueva contraseña por correo electrónico. ¿Querés continuar?",
             yesText: "Sí",

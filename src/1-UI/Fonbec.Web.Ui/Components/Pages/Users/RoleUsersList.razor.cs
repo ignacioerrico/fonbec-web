@@ -132,12 +132,12 @@ public partial class RoleUsersList : AuthenticationRequiredComponentBase
     private void StartedEditingItem(UsersListViewModel originalViewModel) =>
         _originalViewModel = originalViewModel.DeepClone();
 
-    private async Task CommittedItemChangesAsync(UsersListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(UsersListViewModel modifiedViewModel)
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add("No se realizaron cambios.", Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updateUserInputModel = new UpdateUserInputModel(
@@ -163,6 +163,8 @@ public partial class RoleUsersList : AuthenticationRequiredComponentBase
             Snackbar.Add(L["UpdateUserFailed"], Severity.Error);
             RevertItemChanges(modifiedViewModel.UserId);
         }
+
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int userId)
@@ -186,7 +188,7 @@ public partial class RoleUsersList : AuthenticationRequiredComponentBase
         var message = string.Format(L["ResetConfirm"],
             $"{viewModel.UserFirstName} {viewModel.UserLastName}",
             viewModel.UserId);
-        var dialogResult = await DialogService.ShowMessageBox(
+        var dialogResult = await DialogService.ShowMessageBoxAsync(
             L["Warning"],
             message,
             yesText: L["Yes"],
@@ -258,7 +260,7 @@ public partial class RoleUsersList : AuthenticationRequiredComponentBase
         Loading = true;
 
         var message = L["DisableConfirm", viewModel.UserFirstName, viewModel.UserLastName];
-        var dialogResult = await DialogService.ShowMessageBox(
+        var dialogResult = await DialogService.ShowMessageBoxAsync(
             L["Warning"],
             message,
             yesText: L["Yes"],

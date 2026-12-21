@@ -285,9 +285,10 @@
                         @if (assessment.ShowTrend)
                         {
                             <MudText Typo="Typo.subtitle2">@L["Evolution"]</MudText>
-                            <MudChart ChartType="ChartType.Line"
+                            <MudChart T="double"
+                                      ChartType="ChartType.Line"
                                       ChartSeries="@AssessmentSeries(assessment)"
-                                      XAxisLabels="@assessment.PlanLabels"
+                                      ChartLabels="@assessment.PlanLabels"
                                       Width="100%"
                                       Height="280px" />
                         }

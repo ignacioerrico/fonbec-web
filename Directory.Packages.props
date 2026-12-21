@@ -2,10 +2,10 @@
   <ItemGroup>
 
     <!-- UI -->
-    <PackageVersion Include="CodeBeam.MudBlazor.Extensions.Qr" Version="1.0.0" />
-    <PackageVersion Include="Extensions.MudBlazor.StaticInput" Version="3.2.1" />
+    <PackageVersion Include="CodeBeam.MudBlazor.Extensions.Qr" Version="9.0.0" />
+    <PackageVersion Include="Extensions.MudBlazor.StaticInput" Version="4.1.0" />
     <PackageVersion Include="Google.Apis.Auth.AspNetCore3" Version="1.78.0" />
-    <PackageVersion Include="MudBlazor" Version="8.15.0" />
+    <PackageVersion Include="MudBlazor" Version="9.12.0" />
 
     <!-- ASP.NET / EF -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Facebook" Version="10.0.14" />

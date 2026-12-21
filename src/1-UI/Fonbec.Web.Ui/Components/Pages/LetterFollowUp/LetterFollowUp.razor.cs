@@ -39,7 +39,7 @@ public partial class LetterFollowUp
 
     private async Task ResolveAsync(LetterFollowUpTaskViewModel task)
     {
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Resolver tarea",
             $"¿Confirmás que querés resolver la tarea de {task.StudentFullName}?",
             yesText: "Resolver",

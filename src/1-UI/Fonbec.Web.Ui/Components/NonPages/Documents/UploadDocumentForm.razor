@@ -74,25 +74,26 @@
 
         @if (_bindModel.ContentMode == UploadContentMode.File)
         {
-            <MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="OnFilesSelected"
-                           Accept="@AcceptedExtensions" Hidden="false" Class="relative"
-                           InputClass="absolute mud-width-full mud-height-full overflow-hidden z-10"
-                           InputStyle="opacity:0;cursor:pointer;"
-                           @ondragenter="SetDragClass" @ondragleave="ClearDragClass"
-                           @ondragend="ClearDragClass" @ondrop="ClearDragClass">
-                <ActivatorContent>
-                    <MudPaper Outlined="true" Class="@_dropZoneClass">
-                        <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Size="Size.Large" />
-                        <MudText Typo="Typo.body1">
-                            Arrastrá los archivos acá o hacé clic para seleccionarlos
-                        </MudText>
-                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
-                            TXT, PDF, JPG, PNG · hasta @FormatBytes(_maxFileSizeBytes) en total ·
-                            varias imágenes = varias páginas
-                        </MudText>
-                    </MudPaper>
-                </ActivatorContent>
-            </MudFileUpload>
+            <div class="file-upload-wrapper">
+                <MudFileUpload T="IReadOnlyList<IBrowserFile>" FilesChanged="OnFilesSelected"
+                               Accept="@AcceptedExtensions" Hidden="false" Class="relative"
+                               InputClass="absolute mud-width-full mud-height-full overflow-hidden z-10 file-upload"
+                               @ondragenter="SetDragClass" @ondragleave="ClearDragClass"
+                               @ondragend="ClearDragClass" @ondrop="ClearDragClass">
+                    <CustomContent Context="fileUpload">
+                        <MudPaper Outlined="true" Class="@_dropZoneClass">
+                            <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Color="Color.Primary" Size="Size.Large" />
+                            <MudText Typo="Typo.body1">
+                                Arrastrá los archivos acá o hacé clic para seleccionarlos
+                            </MudText>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                TXT, PDF, JPG, PNG · hasta @FormatBytes(_maxFileSizeBytes) en total ·
+                                varias imágenes = varias páginas
+                            </MudText>
+                        </MudPaper>
+                    </CustomContent>
+                </MudFileUpload>
+            </div>
 
             @if (_selectedFiles.Count == 1)
             {

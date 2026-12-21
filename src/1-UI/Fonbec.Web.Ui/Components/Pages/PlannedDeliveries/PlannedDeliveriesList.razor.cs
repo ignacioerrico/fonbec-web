@@ -159,13 +159,13 @@ public partial class PlannedDeliveriesList : AuthenticationRequiredComponentBase
             : "Ya existe una planificación para este mes y año.";
     }
 
-    private async Task CommittedItemChangesAsync(PlannedDeliveriesListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(PlannedDeliveriesListViewModel modifiedViewModel)
     {
         if (_plannedDeliveryStartsOn is null)
         {
             Snackbar.Add("Se debe seleccionar una fecha.", Severity.Warning);
             RevertItemChanges(modifiedViewModel.PlannedDeliveryId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         modifiedViewModel.PlannedDeliveryStartsOn = _plannedDeliveryStartsOn.Value;
@@ -173,7 +173,7 @@ public partial class PlannedDeliveriesList : AuthenticationRequiredComponentBase
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add("No se realizaron cambios.", Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updatePlannedDeliveryInputModel = new UpdatePlannedDeliveryInputModel(
@@ -196,18 +196,20 @@ public partial class PlannedDeliveriesList : AuthenticationRequiredComponentBase
                 : "No se pudo actualizar la planificación de envíos.";
             Snackbar.Add(message, Severity.Error);
             RevertItemChanges(modifiedViewModel.PlannedDeliveryId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         if (!result.AnyAffectedRows)
         {
             Snackbar.Add("No se pudo actualizar la planificación de envíos.", Severity.Error);
             RevertItemChanges(modifiedViewModel.PlannedDeliveryId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         _previousPlans.Single(vm => vm.PlannedDeliveryId == modifiedViewModel.PlannedDeliveryId).LastUpdatedOnUtc = DateTime.Now;
         _existingPlannedDeliveryDates = await PlannedDeliveryService.GetPlannedDeliveryDatesAsync(FonbecClaim.ChapterId);
+
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int plannedDeliveryId)

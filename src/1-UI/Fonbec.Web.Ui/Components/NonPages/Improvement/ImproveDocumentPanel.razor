@@ -57,15 +57,16 @@
                                            Accept=".jpg,.jpeg"
                                            Disabled="ActionsDisabled"
                                            FilesChanged="selected => OnPageFileSelected(pageIndex, selected)">
-                                <ActivatorContent>
+                                <CustomContent Context="fileUpload">
                                     <MudButton Variant="Variant.Outlined"
                                                Color="Color.Primary"
                                                Size="Size.Small"
                                                StartIcon="@Icons.Material.Filled.UploadFile"
-                                               Disabled="ActionsDisabled">
+                                               Disabled="ActionsDisabled"
+                                               OnClick="@fileUpload.OpenFilePickerAsync">
                                         Subir JPG
                                     </MudButton>
-                                </ActivatorContent>
+                                </CustomContent>
                             </MudFileUpload>
                         </div>
                     }

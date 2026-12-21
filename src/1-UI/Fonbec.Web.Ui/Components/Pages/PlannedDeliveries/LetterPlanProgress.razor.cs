@@ -282,7 +282,7 @@ public partial class LetterPlanProgress
 
     private async Task RevokeExemptionAsync(int studentId)
     {
-        var dialogResult = await DialogService.ShowMessageBox(
+        var dialogResult = await DialogService.ShowMessageBoxAsync(
             "Quitar exención",
             "¿Confirmás que querés quitar la exención de carta para este becario?",
             yesText: "Quitar exención",
@@ -338,7 +338,7 @@ public partial class LetterPlanProgress
 
     private async Task PromptCompletePlanAsync()
     {
-        var dialogResult = await DialogService.ShowMessageBox(
+        var dialogResult = await DialogService.ShowMessageBoxAsync(
             "Completar campaña",
             "Todas las cartas de esta campaña están cubiertas. ¿Querés marcarla como completada?",
             yesText: "Completar campaña",
@@ -356,7 +356,7 @@ public partial class LetterPlanProgress
     {
         if (!confirmed)
         {
-            var dialogResult = await DialogService.ShowMessageBox(
+            var dialogResult = await DialogService.ShowMessageBoxAsync(
                 "Completar campaña",
                 "¿Confirmás que querés marcar esta campaña como completada?",
                 yesText: "Completar campaña",

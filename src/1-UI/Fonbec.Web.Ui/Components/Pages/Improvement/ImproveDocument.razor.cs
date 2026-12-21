@@ -85,7 +85,7 @@ public partial class ImproveDocument : AuthenticationRequiredComponentBase
 
         if (progress.PendingImprovement > 0)
         {
-            var continueImproving = await DialogService.ShowMessageBox(
+            var continueImproving = await DialogService.ShowMessageBoxAsync(
                 "Mejora completada",
                 "¿Querés mejorar la siguiente imagen de la cola?",
                 yesText: "Mejorar siguiente",
@@ -114,7 +114,7 @@ public partial class ImproveDocument : AuthenticationRequiredComponentBase
 
         await DocumentService.ReleaseImprovementLockAsync(DocumentId, FonbecClaim.UserId);
 
-        await DialogService.ShowMessageBox(
+        await DialogService.ShowMessageBoxAsync(
             "Se te terminó el tiempo",
             "Se te terminó el tiempo para mejorar este documento. El documento volvió a la cola.",
             yesText: "Aceptar");

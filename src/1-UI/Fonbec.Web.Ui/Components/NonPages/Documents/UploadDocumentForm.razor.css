@@ -1,0 +1,4 @@
+.file-upload-wrapper ::deep .file-upload {
+    opacity: 0;
+    cursor: pointer;
+}
