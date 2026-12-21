@@ -24,6 +24,7 @@ public class StudentsListTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices();
+        Services.AddLocalization();
         var auth = this.AddAuthorization();
         auth.SetAuthorized(role);
         auth.SetRoles(role);
