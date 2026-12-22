@@ -110,12 +110,12 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
     private void StartedEditingItem(ChaptersListViewModel originalViewModel) =>
         _originalViewModel = originalViewModel.DeepClone();
 
-    private async Task CommittedItemChangesAsync(ChaptersListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(ChaptersListViewModel modifiedViewModel)
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add(L["NoChangesHaveBeenMade"], Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updateChapterInputModel = new UpdateChapterInputModel(
@@ -135,10 +135,12 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
         {
             Snackbar.Add(L["UpdateChapterFailed"], Severity.Error);
             RevertItemChanges(modifiedViewModel.ChapterId);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         _viewModels.Single(vm => vm.ChapterId == modifiedViewModel.ChapterId).LastUpdatedOnUtc = DateTime.Now;
+        
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int chapterId)

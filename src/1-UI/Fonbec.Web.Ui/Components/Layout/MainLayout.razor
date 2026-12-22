@@ -32,9 +32,10 @@
                      AnchorOrigin="Origin.BottomRight"
                      TransformOrigin="Origin.TopRight"
                      AriaLabel="@L["Information"]">
-                <ActivatorContent>
+                <ActivatorContent Context="menuContext">
                     <MudIconButton Icon="@Icons.Material.Filled.Info"
                                    Color="Color.Inherit"
+                                   OnClick="@menuContext.ToggleAsync"
                                    title="@L["Information"]"
                                    aria-label="@L["Information"]" />
                 </ActivatorContent>

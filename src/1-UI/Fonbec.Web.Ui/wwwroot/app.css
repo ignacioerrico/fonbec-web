@@ -11,6 +11,12 @@ body {
     margin-top: 1.75rem;
 }
 
+.fonbec-image-editor-dialog-content {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+}
+
 .auth-layout {
     min-height: 100vh;
     display: flex;

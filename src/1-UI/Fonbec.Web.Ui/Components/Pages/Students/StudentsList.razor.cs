@@ -93,12 +93,12 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
     private void StartedEditingItem(StudentsListViewModel originalViewModel) =>
         _originalViewModel = originalViewModel.DeepClone();
 
-    private async Task CommittedItemChangesAsync(StudentsListViewModel modifiedViewModel)
+    private async Task<DataGridEditFormAction> CommittedItemChangesAsync(StudentsListViewModel modifiedViewModel)
     {
         if (_originalViewModel.IsEqualTo(modifiedViewModel))
         {
             Snackbar.Add("No se realizaron cambios.", Severity.Info);
-            return;
+            return DataGridEditFormAction.Close;
         }
 
         var updateStudentInputModel = new UpdateStudentInputModel(
@@ -141,6 +141,8 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
         {
             Loading = false;
         }
+
+        return DataGridEditFormAction.Close;
     }
 
     private void RevertItemChanges(int studentId)
@@ -152,7 +154,7 @@ public partial class StudentsList : AuthenticationRequiredComponentBase
         }
     }
 
-    private List<ChartSeries> AssessmentSeries(LetterAssessmentSummaryViewModel assessment) =>
+    private List<ChartSeries<double>> AssessmentSeries(LetterAssessmentSummaryViewModel assessment) =>
     [
         new() { Name = L["Spelling"], Data = assessment.SpellingByPlan },
         new() { Name = L["Legibility"], Data = assessment.PenmanshipByPlan },

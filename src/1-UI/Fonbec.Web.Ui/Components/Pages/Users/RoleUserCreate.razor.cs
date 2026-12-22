@@ -79,7 +79,7 @@ public partial class RoleUserCreate : AuthenticationRequiredComponentBase
         {
             var message = L["DuplicateUser", _bindModel.UserFirstName, _bindModel.UserLastName].Value;
 
-            var dialogResult = await DialogService.ShowMessageBox(
+            var dialogResult = await DialogService.ShowMessageBoxAsync(
                 L["Warning"],
                 message,
                 yesText: L["Yes"],

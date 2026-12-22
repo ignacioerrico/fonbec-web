@@ -58,7 +58,7 @@ else if (_companyName is not null)
                                 <MudGrid Spacing="2">
                                     <MudItem xs="12" sm="6">
                                         <MudTextField T="string" Value="contact.FirstName" ValueChanged="@(value => SetContactFirstName(contact, value))"
-                                                      Immediate="true" TextUpdateSuppression="false" DebounceInterval="0"
+                                                      Immediate="true" DebounceInterval="0"
                                                       Required="true" RequiredError="El nombre es obligatorio"
                                                       Label="Nombre" Variant="Variant.Outlined" Margin="Margin.Dense"
                                                       MaxLength="MaxLength.PointOfContact.FirstName" />

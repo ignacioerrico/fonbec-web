@@ -51,11 +51,13 @@ else if (NoFacilitatorsForCurrentChapter)
 <MudStack Spacing="2">
     <div>
         <MudFileUpload T="IBrowserFile" Accept=".xlsx" FilesChanged="OnExcelSelected">
-            <ActivatorContent>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile">
+            <CustomContent Context="fileUpload">
+                <MudButton Variant="Variant.Outlined"
+                           StartIcon="@Icons.Material.Filled.UploadFile"
+                           OnClick="@fileUpload.OpenFilePickerAsync">
                     Excel (.xlsx)
                 </MudButton>
-            </ActivatorContent>
+            </CustomContent>
         </MudFileUpload>
         @if (_excelName is not null)
         {
@@ -64,11 +66,13 @@ else if (NoFacilitatorsForCurrentChapter)
     </div>
     <div>
         <MudFileUpload T="IBrowserFile" Accept=".csv" FilesChanged="OnStudentsCsvSelected">
-            <ActivatorContent>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile">
+            <CustomContent Context="fileUpload">
+                <MudButton Variant="Variant.Outlined"
+                           StartIcon="@Icons.Material.Filled.UploadFile"
+                           OnClick="@fileUpload.OpenFilePickerAsync">
                     CSV de becarios
                 </MudButton>
-            </ActivatorContent>
+            </CustomContent>
         </MudFileUpload>
         @if (_studentsCsvName is not null)
         {
@@ -77,11 +81,13 @@ else if (NoFacilitatorsForCurrentChapter)
     </div>
     <div>
         <MudFileUpload T="IBrowserFile" Accept=".csv" FilesChanged="OnSponsorsCsvSelected">
-            <ActivatorContent>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile">
+            <CustomContent Context="fileUpload">
+                <MudButton Variant="Variant.Outlined"
+                           StartIcon="@Icons.Material.Filled.UploadFile"
+                           OnClick="@fileUpload.OpenFilePickerAsync">
                     CSV de padrinos
                 </MudButton>
-            </ActivatorContent>
+            </CustomContent>
         </MudFileUpload>
         @if (_sponsorsCsvName is not null)
         {

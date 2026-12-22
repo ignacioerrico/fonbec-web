@@ -174,7 +174,7 @@ public partial class ReportCardReviewPanel
             return;
         }
 
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Rechazar el boletín",
             $"{question} Se rechazará con el motivo «{ReasonDescription(reasonId)}».",
             yesText: "Rechazar",

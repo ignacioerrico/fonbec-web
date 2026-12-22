@@ -93,7 +93,7 @@ public partial class CompanyRelations : AuthenticationRequiredComponentBase
         }
 
         _pendingValidation = false;
-        await _form.Validate();
+        await _form.ValidateAsync();
     }
 
     private void AddContact() =>
@@ -138,7 +138,7 @@ public partial class CompanyRelations : AuthenticationRequiredComponentBase
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!ContactsAreValid)
         {
             return;

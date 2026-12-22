@@ -97,7 +97,7 @@ public partial class CompanyCreate : AuthenticationRequiredComponentBase
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!CompanyFieldsAreValid || !ContactsAreValid)
         {
             return;

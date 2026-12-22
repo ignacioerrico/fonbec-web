@@ -46,18 +46,18 @@ public partial class LetterPlanStatistics
         _pageTitle = $"Estadísticas de {_viewModel.PlanLabel.CapitalizeFirstLetter()}";
     }
 
-    private static List<ChartSeries> SingleSeries(double[] counts) =>
+    private static List<ChartSeries<double>> SingleSeries(double[] counts) =>
     [
         new() { Name = "Cartas", Data = counts },
     ];
 
-    private static List<ChartSeries> ActivitySeries(StackedCountChartViewModel activity) =>
+    private static List<ChartSeries<double>> ActivitySeries(StackedCountChartViewModel activity) =>
     [
         new() { Name = "Aprobaciones", Data = activity.Approvals },
         new() { Name = "Rechazos", Data = activity.Rejections },
     ];
 
-    private static List<ChartSeries> ScoreSeries(GroupedCountChartViewModel scores) =>
+    private static List<ChartSeries<double>> ScoreSeries(GroupedCountChartViewModel scores) =>
     [
         new() { Name = "Ortografía", Data = scores.Spelling },
         new() { Name = "Legibilidad", Data = scores.Penmanship },

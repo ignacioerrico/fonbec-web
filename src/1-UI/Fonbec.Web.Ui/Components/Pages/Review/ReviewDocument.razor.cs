@@ -82,7 +82,7 @@ public partial class ReviewDocument : AuthenticationRequiredComponentBase
 
         if (pending > 0)
         {
-            var continueReviewing = await DialogService.ShowMessageBox(
+            var continueReviewing = await DialogService.ShowMessageBoxAsync(
                 "Revisión completada",
                 "¿Querés revisar el siguiente documento de la cola?",
                 yesText: "Revisar siguiente",
@@ -114,7 +114,7 @@ public partial class ReviewDocument : AuthenticationRequiredComponentBase
         // lock if this reviewer still holds it, so it safely no-ops if another reviewer already took it.
         await DocumentService.ReleaseReviewLockAsync(DocumentId, FonbecClaim.UserId);
 
-        await DialogService.ShowMessageBox(
+        await DialogService.ShowMessageBoxAsync(
             "Se te terminó el tiempo",
             "Se te terminó el tiempo para revisar este documento. El documento volvió a la cola.",
             yesText: "Aceptar");

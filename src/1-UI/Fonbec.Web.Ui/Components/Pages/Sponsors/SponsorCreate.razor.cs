@@ -71,7 +71,7 @@ public partial class SponsorCreate : AuthenticationRequiredComponentBase
             return;
         }
 
-        await _form.Validate();
+        await _form.ValidateAsync();
     }
 
     private async Task Save()
@@ -89,7 +89,7 @@ public partial class SponsorCreate : AuthenticationRequiredComponentBase
             _bindModel.ChapterId = FonbecClaim.ChapterId.Value;
         }
 
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!_form.IsValid)
         {
             return;

@@ -384,7 +384,7 @@ public partial class LetterReviewPanel : IAsyncDisposable
             return;
         }
 
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Rechazar la carta",
             $"{question} Se rechazará con el motivo «{ReasonDescription(reasonId)}».",
             yesText: "Rechazar",

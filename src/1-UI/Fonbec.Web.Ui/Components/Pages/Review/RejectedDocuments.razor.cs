@@ -58,7 +58,7 @@ public partial class RejectedDocuments : AuthenticationRequiredComponentBase
     {
         var shares = SharesReportCard(item);
         var with = ShareWithPhrase(item);
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Aprobar documento",
             shares
                 ? $"¿Aprobar el documento de {item.StudentName}? Se cancela el rechazo y se comparte con {with}."
@@ -80,7 +80,7 @@ public partial class RejectedDocuments : AuthenticationRequiredComponentBase
 
     private async Task ReturnAsync(HeldRejectionItemViewModel item)
     {
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Rechazar documento",
             $"¿Rechazar el documento de {item.StudentName}? El mediador va a recibir un correo para subir uno nuevo.",
             yesText: "Rechazar",

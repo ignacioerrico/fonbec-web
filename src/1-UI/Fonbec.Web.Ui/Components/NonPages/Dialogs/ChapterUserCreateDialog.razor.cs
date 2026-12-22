@@ -75,7 +75,7 @@ public partial class ChapterUserCreateDialog
         if (!validateUniqueFullNameOutputModel.IsFullNameUnique)
         {
             var message = $"Ya existe un usuario que se llama {_bindModel.UserFirstName} {_bindModel.UserLastName}. ¿Querés crear este de todas formas?";
-            var dialogResult = await DialogService.ShowMessageBox(
+            var dialogResult = await DialogService.ShowMessageBoxAsync(
                 "¡Atención!",
                 message,
                 yesText: "Sí",

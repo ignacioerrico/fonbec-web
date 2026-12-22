@@ -124,7 +124,7 @@ public partial class ImproveDocumentPanel : ComponentBase
 
             if (_pages[pageIndex]?.File is not null)
             {
-                var replaceUpload = await DialogService.ShowMessageBox(
+                var replaceUpload = await DialogService.ShowMessageBoxAsync(
                     "¿Reemplazar el JPG?",
                     "La imagen editada va a reemplazar el JPG que subiste para esta página.",
                     yesText: "Editar",
@@ -339,7 +339,7 @@ public partial class ImproveDocumentPanel : ComponentBase
             ? "Ninguna página se va a mejorar. El documento pasa a revisión con las fotos originales."
             : $"{FormatOriginalPages(originalPages)} se van a revisar con la foto original. ¿Confirmás que se ven bien?";
 
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             allOriginal ? "¿Usar las fotos originales?" : "¿Confirmar páginas sin mejora?",
             message,
             yesText: allOriginal ? "Está bien así" : "Confirmar",
