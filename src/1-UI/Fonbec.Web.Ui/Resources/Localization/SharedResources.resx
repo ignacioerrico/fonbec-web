@@ -810,7 +810,7 @@
   <data name="ActiveOrUpcomingSponsorsOnly" xml:space="preserve">
     <value>Active or upcoming sponsorships are counted. Completed sponsorships are not included.</value>
   </data>
-  <data name="sponsor" xml:space="preserve">
+  <data name="_sponsor" xml:space="preserve">
     <value>sponsor</value>
   </data>
   <data name="Grades" xml:space="preserve">
