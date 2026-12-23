@@ -858,4 +858,19 @@
   <data name="UnableToUploadDocumentForStudent" xml:space="preserve">
     <value>No se puede subir el documento para este becario.</value>
   </data>
+  <data name="SenderEmailAddress" xml:space="preserve">
+    <value>Dirección de correo del remitente</value>
+  </data>
+  <data name="SenderEmailLocalPart" xml:space="preserve">
+    <value>Correo del remitente</value>
+  </data>
+  <data name="SenderEmailDomain" xml:space="preserve">
+    <value>Dominio</value>
+  </data>
+  <data name="SenderEmailAddressInvalid" xml:space="preserve">
+    <value>Ingresá una dirección de correo válida para el remitente y seleccioná un dominio habilitado.</value>
+  </data>
+  <data name="SenderEmailMailFromWarning" xml:space="preserve">
+    <value>Asegurate de que la dirección de correo electrónico &lt;strong&gt;{0}&lt;/strong&gt; sea una &lt;strong&gt;dirección MailFrom válida&lt;/strong&gt;. Si usás Azure, por ejemplo, podés agregar una dirección MailFrom con el comando de CLI &lt;code&gt;az communication email domain sender-username create&lt;/code&gt; para el dominio {1} y el recurso de Email Communication Services correspondiente.</value>
+  </data>
 </root>

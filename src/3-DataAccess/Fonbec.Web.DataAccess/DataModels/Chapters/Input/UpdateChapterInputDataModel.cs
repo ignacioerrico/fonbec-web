@@ -2,6 +2,8 @@
 
 public class UpdateChapterInputDataModel
 {
+    public string SenderEmailAddress { get; set; } = null!;
+
     public int ChapterId { get; set; }
 
     public string ChapterUpdatedName { get; set; } = null!;

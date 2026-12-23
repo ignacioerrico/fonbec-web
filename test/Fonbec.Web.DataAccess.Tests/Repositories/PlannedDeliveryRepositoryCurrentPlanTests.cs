@@ -172,6 +172,7 @@ public class PlannedDeliveryRepositoryCurrentPlanTests
             {
                 Id = chapterId,
                 Name = $"Chapter {chapterId}",
+                SenderEmailAddress = "notifications@fonbec.org",
                 CreatedById = 1,
                 CreatedOnUtc = UtcNow,
                 IsActive = true,

@@ -95,7 +95,8 @@ public class RecipientMessageNotificationService(
                 await emailMessageSender.SendEmailAsync(
                     new Recipient(notice.FacilitatorEmail.Trim(), notice.FacilitatorFullName),
                     message.Subject,
-                    message.HtmlBody);
+                    message.HtmlBody,
+                    notice.ChapterId);
                 sent = true;
                 break;
             }

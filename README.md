@@ -79,9 +79,10 @@ You may also use a different database name.
 
 **Don't commit any changes you make to the connection string.**
 
-In the _Package Manager Console_, execute this command to update the database:
-
-`Update-Database`
+Start the application to update the database. Startup applies schema migrations,
+backfills missing chapter sender addresses from configuration, and then enforces
+the required sender column. For existing development databases, do not apply the
+`RequireChapterSenderEmailAddress` migration directly before the startup backfill.
 
 The following data is seeded in the corresponding tables following the [official
 recommendations](https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding):
@@ -134,15 +135,44 @@ this needs to be set in the user secrets too:
 
 ```json
 "Email": {
-  "From": "",
+  "ProvisionedDomains": [],
+  "DefaultSenderAddress": "",
+  "IdentitySenderAddress": "",
   "ReplyToEmail": "",
   "ReplyToDisplayName": ""
 }
 ```
 
-`From` is the email address that emails are sent from.  It must be an address
-from a verified domain (by default in the domain `azurecomm.net`).  The other
-two fields are optional.
+Configure at least one valid, provider-provisioned DNS domain. Duplicate domains
+are ignored, and domain comparisons are case-insensitive. Chapter creation and
+editing require a local part and a selection from these domains. Each chapter's
+complete sender address is stored in the database; notifications resolve it from
+a thread-safe singleton cache, initialized before notification processing starts.
+Chapter saves/deletions synchronize the cache only after successful persistence.
+
+`DefaultSenderAddress` is only for backfilling existing development chapters with
+no sender. It never replaces an existing address or serves as an email fallback.
+
+`IdentitySenderAddress` is used only for account emails without an associated
+chapter (such as admin account emails). Both configured addresses must use a
+provisioned domain.
+
+The reply-to fields are optional.
+
+`Email:From` is no longer used.
+
+Set your actual provisioned domains and authorized sender addresses through
+configuration, environment variables (for example `Email__ProvisionedDomains__0`)
+or user secrets. The existing Azure Communication Services delivery mechanism and
+credentials remain unchanged; provision/authorize senders with the provider
+outside the application.
+
+Restart after changing provisioned domains. Startup rejects invalid configuration
+and existing chapter addresses whose domain was removed, without silently
+replacing them. Missing cached chapter senders are logged and follow the existing
+notification retry/failure behavior; no other chapter or account sender is used.
+This cache assumes a single application instance. Before scaling Azure App Service
+to multiple instances, implement cross-instance cache synchronization.
 
 The email sender service has `EmailClient` as a dependency, which is defined in
 the `Azure.Communications.Email` namespace.  Its instantiation requires a

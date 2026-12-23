@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Fonbec.Web.DataAccess;
 using Fonbec.Web.DataAccess.Entities;
 using Fonbec.Web.DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -114,6 +113,7 @@ public class ChapterHomeMatchCountTests
     {
         Id = id,
         Name = name,
+        SenderEmailAddress = "notifications@fonbec.org",
         CreatedById = 1,
         CreatedOnUtc = AsOf,
     };

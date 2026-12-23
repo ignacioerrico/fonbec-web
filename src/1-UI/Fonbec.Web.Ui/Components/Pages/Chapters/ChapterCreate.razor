@@ -14,6 +14,16 @@
 	              MaxLength="MaxLength.Chapter.Name"
 				  OnKeyDown="OnKeyDownAsync" />
 
+    <ProvisionedDomainSelector @bind-LocalPart="_bindModel.SenderEmailLocalPart"
+                               @bind-Domain="_bindModel.SenderEmailDomain" />
+
+    @if (SenderEmailForMailFromWarning is { } senderEmail)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="my-2">
+            @GetSenderEmailMailFromWarning(senderEmail)
+        </MudAlert>
+    }
+
 	<MudTextField T="string" Label="@L["AdditionalInformation"]" @bind-Value="_bindModel.ChapterNotes" Immediate="true"
 				  Required="false"
 				  MaxLength="MaxLength.Auditable.Notes"

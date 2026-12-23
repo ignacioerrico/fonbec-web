@@ -17,7 +17,7 @@ namespace Fonbec.Web.DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -167,6 +167,11 @@ namespace Fonbec.Web.DataAccess.Migrations
 
                     b.Property<DateTime?>("ReenabledOnUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("SenderEmailAddress")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
 
                     b.Property<bool>("ShareApprovedReportCardsWithSponsors")
                         .ValueGeneratedOnAdd()

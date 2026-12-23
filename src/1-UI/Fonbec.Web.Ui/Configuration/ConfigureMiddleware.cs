@@ -1,11 +1,14 @@
-﻿using Fonbec.Web.DataAccess;
+﻿using System.ComponentModel.DataAnnotations;
+using Fonbec.Web.DataAccess;
 using Fonbec.Web.DataAccess.Constants;
 using Fonbec.Web.DataAccess.Entities;
+using Fonbec.Web.Logic.Email;
 using Fonbec.Web.Ui.Options;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Options;
-using System.ComponentModel.DataAnnotations;
 
 namespace Fonbec.Web.Ui.Configuration;
 
@@ -18,7 +21,17 @@ public static class ConfigureMiddleware
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FonbecWebDbContext>>();
         await using var dbContext = await dbContextFactory.CreateDbContextAsync();
 
-        // Apply migrations first
+        // Validate configuration before changing the database. Backfill between the nullable
+        // column migration and the required-column migration; never roll back an applied migration.
+        scope.ServiceProvider.GetRequiredService<ProvisionedEmailDomains>();
+        const string senderColumnMigration = "20261222164249_AddChapterSenderEmailAddress";
+        var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+        if (pendingMigrations.Contains(senderColumnMigration))
+        {
+            await dbContext.GetService<IMigrator>().MigrateAsync(senderColumnMigration);
+        }
+
+        await scope.ServiceProvider.GetRequiredService<ChapterSenderAddressInitializer>().InitializeAsync();
         await dbContext.Database.MigrateAsync();
 
         // Now trigger async seeding

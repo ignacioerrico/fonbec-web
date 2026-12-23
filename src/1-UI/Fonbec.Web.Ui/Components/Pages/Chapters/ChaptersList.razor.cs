@@ -122,7 +122,9 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
             modifiedViewModel.ChapterId,
             modifiedViewModel.ChapterName,
             modifiedViewModel.Notes,
-            FonbecClaim.UserId
+            FonbecClaim.UserId,
+            modifiedViewModel.SenderEmailLocalPart,
+            modifiedViewModel.SenderEmailDomain
         );
 
         Loading = true;
@@ -133,7 +135,7 @@ public partial class ChaptersList : AuthenticationRequiredComponentBase
 
         if (!result.AnyAffectedRows)
         {
-            Snackbar.Add(L["UpdateChapterFailed"], Severity.Error);
+            Snackbar.Add(L[result.Errors?.FirstOrDefault() ?? "UpdateChapterFailed"], Severity.Error);
             RevertItemChanges(modifiedViewModel.ChapterId);
             return DataGridEditFormAction.Close;
         }

@@ -41,6 +41,10 @@ public static class ConfigureServices
 
     public static void RegisterServices(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton<ProvisionedEmailDomains>();
+        services.AddSingleton<IChapterSenderAddressProvider, ChapterSenderAddressProvider>();
+        services.AddScoped<ChapterSenderAddressInitializer>();
+
         services.AddMudServices();
 
         services.AddMudExtensions();

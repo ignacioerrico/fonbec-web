@@ -70,6 +70,7 @@ public class CompanyRepositoryGetAllTests
         {
             Id = 1,
             Name = "Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = 1,
             CreatedOnUtc = DateTime.UtcNow,
             IsActive = true,

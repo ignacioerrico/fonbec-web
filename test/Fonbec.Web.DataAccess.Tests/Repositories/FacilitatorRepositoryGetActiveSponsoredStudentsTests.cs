@@ -523,6 +523,7 @@ public class FacilitatorRepositoryGetActiveSponsoredStudentsTests
             {
                 Id = 1,
                 Name = "Chapter",
+                SenderEmailAddress = "notifications@fonbec.org",
                 CreatedById = 1,
                 CreatedOnUtc = UtcNow,
                 IsActive = true,

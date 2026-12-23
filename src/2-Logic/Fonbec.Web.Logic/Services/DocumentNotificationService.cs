@@ -77,6 +77,7 @@ public class DocumentNotificationService(
                 message.Subject,
                 message.HtmlBody,
                 planId,
+                chapterId,
                 cancellationToken),
             cancellationToken);
     }
@@ -150,7 +151,8 @@ public class DocumentNotificationService(
                 await emailMessageSender.SendEmailAsync(
                     new Recipient(notice.FacilitatorEmail.Trim(), notice.FacilitatorFullName),
                     message.Subject,
-                    message.HtmlBody);
+                    message.HtmlBody,
+                    notice.ChapterId);
                 await documentRepository.MarkFacilitatorRejectionNotifiedAsync(documentId, DateTime.UtcNow);
                 return;
             }
@@ -255,6 +257,7 @@ public class DocumentNotificationService(
                     new Recipient(manager.Email.Trim(), manager.FullName),
                     message,
                     documentId,
+                    notice.ChapterId,
                     cancellationToken))
             {
                 allSent = false;
@@ -271,6 +274,7 @@ public class DocumentNotificationService(
         Recipient recipient,
         ComposedEmail message,
         long documentId,
+        int chapterId,
         CancellationToken cancellationToken)
     {
         for (var attempt = 1; attempt <= MaxSendAttempts; attempt++)
@@ -280,7 +284,8 @@ public class DocumentNotificationService(
                 await emailMessageSender.SendEmailAsync(
                     recipient,
                     message.Subject,
-                    message.HtmlBody);
+                    message.HtmlBody,
+                    chapterId);
                 return true;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -358,7 +363,7 @@ public class DocumentNotificationService(
                         cancellationToken);
                     var (to, cc, bcc) = BuildRecipients(share);
 
-                    await emailMessageSender.SendEmailAsync(to, cc, bcc, message.Subject, message.HtmlBody);
+                    await emailMessageSender.SendEmailAsync(to, cc, bcc, message.Subject, message.HtmlBody, share.ChapterId);
                 }
 
                 await documentRepository.MarkShareNotifiedAsync(share.DocumentShareId, DateTime.UtcNow);
@@ -397,13 +402,14 @@ public class DocumentNotificationService(
         string subject,
         string html,
         int planId,
+        int chapterId,
         CancellationToken cancellationToken)
     {
         for (var attempt = 1; attempt <= MaxSendAttempts; attempt++)
         {
             try
             {
-                await emailMessageSender.SendEmailAsync(recipient, subject, html);
+                await emailMessageSender.SendEmailAsync(recipient, subject, html, chapterId);
                 return;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

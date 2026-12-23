@@ -40,9 +40,27 @@ public class ChapterRepositoryDirectoryTests
                 Role(4, FonbecRole.Admin));
 
             db.Set<Chapter>().AddRange(
-                new Chapter { Id = activeChapterId, Name = "Norte", CreatedById = managerId },
-                new Chapter { Id = otherChapterId, Name = "Sur", CreatedById = managerId },
-                new Chapter { Id = inactiveChapterId, Name = "Cerrada", CreatedById = managerId });
+                new Chapter
+                {
+                    Id = activeChapterId,
+                    Name = "Norte",
+                    SenderEmailAddress = "notifications@fonbec.org",
+                    CreatedById = managerId
+                },
+                new Chapter
+                {
+                    Id = otherChapterId,
+                    Name = "Sur",
+                    SenderEmailAddress = "notifications@fonbec.org",
+                    CreatedById = managerId
+                },
+                new Chapter
+                {
+                    Id = inactiveChapterId,
+                    Name = "Cerrada",
+                    SenderEmailAddress = "notifications@fonbec.org",
+                    CreatedById = managerId
+                });
 
             db.Users.AddRange(
                 User(managerId, activeChapterId, "Ana", "Zapata", "ana@fonbec.org", "111", nickName: "Anita"),

@@ -307,6 +307,7 @@ public class StudentRepositoryTests
             {
                 Id = 1,
                 Name = "Córdoba",
+                SenderEmailAddress = "notifications@fonbec.org",
                 CreatedById = fixture.ManagerId,
             });
             db.Set<Sponsor>().AddRange(

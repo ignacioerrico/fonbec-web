@@ -6,6 +6,12 @@ using Fonbec.Web.DataAccess.Repositories;
 using Fonbec.Web.Logic.Constants;
 using Fonbec.Web.Logic.Services;
 using NSubstitute;
+using Fonbec.Web.Logic.Email;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Fonbec.Web.Logic.Models.Chapters.Input;
+using Fonbec.Web.DataAccess.DataModels.Chapters.Input;
+using Mapster;
 
 namespace Fonbec.Web.Logic.Tests.Services;
 
@@ -19,8 +25,86 @@ public class ChapterServiceTests
         _chapterRepository = Substitute.For<IChapterRepository>();
         var userRepository = Substitute.For<IUserRepository>();
         userRepository.GetUserClaimsOfTypeAsync(Arg.Any<string>())
-            .Returns(new Dictionary<int, string>());
-        _chapterService = new ChapterService(_chapterRepository, userRepository);
+            .Returns([]);
+        _chapterService = CreateService(userRepository);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SenderCacheChangesOnlyAfterSuccessfulDatabaseSave(bool succeeds)
+    {
+        var domains = new ProvisionedEmailDomains(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Email:ProvisionedDomains:0"] = "fonbec.org" }).Build());
+        var cache = new ChapterSenderAddressProvider(domains, NullLogger<ChapterSenderAddressProvider>.Instance);
+        cache.SetSenderAddress(1, "original@fonbec.org");
+        var repository = Substitute.For<IChapterRepository>();
+        repository.UpdateChapterAsync(Arg.Any<UpdateChapterInputDataModel>()).Returns(_ =>
+        {
+            cache.GetSenderAddress(1).Should().Be("original@fonbec.org");
+            if (!succeeds)
+            {
+                throw new InvalidOperationException("Database save failed");
+            }
+
+            return 1;
+        });
+        var service = new ChapterService(repository, Substitute.For<IUserRepository>(), domains, cache,
+            NullLogger<ChapterService>.Instance);
+        TypeAdapterConfig.GlobalSettings.Scan(typeof(ChapterService).Assembly);
+        var save = () => service.UpdateChapterAsync(new UpdateChapterInputModel(1, "Chapter", "", 1,
+            "updated", "fonbec.org"));
+
+        if (succeeds)
+        {
+            (await save()).AnyAffectedRows.Should().BeTrue();
+            cache.GetSenderAddress(1).Should().Be("updated@fonbec.org");
+        }
+        else
+        {
+            await save.Should().ThrowAsync<InvalidOperationException>();
+            cache.GetSenderAddress(1).Should().Be("original@fonbec.org");
+        }
+    }
+
+    [Fact]
+    public async Task InvalidSenderDoesNotReachDatabase()
+    {
+        var result = await _chapterService.CreateChapterAsync(new CreateChapterInputModel(
+            "Chapter", "", 1, "documents", "other.org"));
+
+        result.Errors.Should().Contain("SenderEmailAddressInvalid");
+        await _chapterRepository.DidNotReceive().CreateChapterAsync(Arg.Any<CreateChapterInputDataModel>());
+    }
+
+    [Fact]
+    public async Task CacheSynchronizationFailureReloadsTheCommittedAddress()
+    {
+        var domains = new ProvisionedEmailDomains(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Email:ProvisionedDomains:0"] = "fonbec.org" }).Build());
+        var cache = Substitute.For<IChapterSenderAddressProvider>();
+        var calls = 0;
+        cache.When(provider => provider.SetSenderAddress(1, "updated@fonbec.org"))
+            .Do(_ =>
+            {
+                if (++calls == 1)
+                {
+                    throw new InvalidOperationException("Cache synchronization failed");
+                }
+            });
+        _chapterRepository.UpdateChapterAsync(Arg.Any<UpdateChapterInputDataModel>()).Returns(1);
+        _chapterRepository.GetSenderAddressesAsync().Returns(
+            new Dictionary<int, string> { [1] = "updated@fonbec.org" });
+        var service = new ChapterService(_chapterRepository, Substitute.For<IUserRepository>(),
+            domains, cache, NullLogger<ChapterService>.Instance);
+        TypeAdapterConfig.GlobalSettings.Scan(typeof(ChapterService).Assembly);
+
+        var result = await service.UpdateChapterAsync(new UpdateChapterInputModel(
+            1, "Chapter", "", 1, "updated", "fonbec.org"));
+
+        result.AnyAffectedRows.Should().BeTrue();
+        await _chapterRepository.Received(1).GetSenderAddressesAsync();
+        cache.Received(2).SetSenderAddress(1, "updated@fonbec.org");
     }
 
     [Fact]
@@ -57,8 +141,9 @@ public class ChapterServiceTests
     {
         var auditable = new Chapter
         {
-            CreatedBy = new FonbecWebUser { FirstName = "Ada", LastName = "Lovelace" },
+            SenderEmailAddress = "notifications@fonbec.org",
             Notes = "nota",
+            CreatedBy = new FonbecWebUser { FirstName = "Ada", LastName = "Lovelace" },
         };
         _chapterRepository.GetAllChaptersAsync().Returns(
         [
@@ -66,12 +151,14 @@ public class ChapterServiceTests
             {
                 ChapterId = 1,
                 ChapterName = "Norte",
+                SenderEmailAddress = "notifications@fonbec.org",
                 IsChapterActive = true,
             },
             new AllChaptersDataModel(auditable)
             {
                 ChapterId = 2,
                 ChapterName = "Sur",
+                SenderEmailAddress = "notifications@fonbec.org",
                 IsChapterActive = true,
             },
         ]);
@@ -95,7 +182,7 @@ public class ChapterServiceTests
             [10] = DocumentPermission.DigitalImprovement,
             [20] = DocumentPermission.DigitalImprovement,
         });
-        var chapterService = new ChapterService(_chapterRepository, userRepository);
+        var chapterService = CreateService(userRepository);
 
         var chapters = await chapterService.GetChaptersForAdminListAsync();
 
@@ -148,4 +235,13 @@ public class ChapterServiceTests
             CanBeLockedOut = true,
             HasLinkedStudents = hasLinkedStudents,
         };
+
+    private ChapterService CreateService(IUserRepository users)
+    {
+        var domains = new ProvisionedEmailDomains(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Email:ProvisionedDomains:0"] = "fonbec.org" }).Build());
+        return new ChapterService(_chapterRepository, users, domains,
+            new ChapterSenderAddressProvider(domains, NullLogger<ChapterSenderAddressProvider>.Instance),
+            NullLogger<ChapterService>.Instance);
+    }
 }

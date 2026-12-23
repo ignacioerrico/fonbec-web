@@ -858,4 +858,9 @@
   <data name="UnableToUploadDocumentForStudent" xml:space="preserve">
     <value>It was not possible to upload the document for this student.</value>
   </data>
+  <data name="SenderEmailAddress" xml:space="preserve"><value>Sender email address</value></data>
+  <data name="SenderEmailLocalPart" xml:space="preserve"><value>Sender email</value></data>
+  <data name="SenderEmailDomain" xml:space="preserve"><value>Domain</value></data>
+  <data name="SenderEmailAddressInvalid" xml:space="preserve"><value>Enter a valid sender email local part and select a provisioned domain.</value></data>
+  <data name="SenderEmailMailFromWarning" xml:space="preserve"><value>Make sure the email address &lt;strong&gt;{0}&lt;/strong&gt; is a &lt;strong&gt;valid MailFrom address&lt;/strong&gt;. If using Azure, for example, a MailFrom address can be added using the CLI command &lt;code&gt;az communication email domain sender-username create&lt;/code&gt; for the domain {1} and the corresponding Email Communication Services resource.</value></data>
 </root>

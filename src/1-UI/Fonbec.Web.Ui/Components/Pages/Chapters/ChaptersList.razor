@@ -52,6 +52,12 @@
 					                      AuditableViewModel="@context.Item"/>
 				</CellTemplate>
 			</PropertyColumn>
+            <PropertyColumn Property="vm => vm.SenderEmailAddress" Title="@L["SenderEmailAddress"]">
+                <EditTemplate>
+                    <ProvisionedDomainSelector @bind-LocalPart="context.Item.SenderEmailLocalPart"
+                                               @bind-Domain="context.Item.SenderEmailDomain" />
+                </EditTemplate>
+            </PropertyColumn>
 			<PropertyColumn Property="vm => vm.Notes" Title="@L["AdditionalInformation"]" Required="false" Hidden="true" />
 			<TemplateColumn Title="@L["Actions"]" Filterable="false" Sortable="false">
 				<CellTemplate>

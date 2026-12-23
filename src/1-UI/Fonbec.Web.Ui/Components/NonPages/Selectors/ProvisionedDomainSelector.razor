@@ -1,0 +1,20 @@
+@using Fonbec.Web.DataAccess.Constants
+
+<MudStack Row="true" Wrap="Wrap.NoWrap" Spacing="2" Class="w-100">
+    <MudTextField T="string" Label="@L["SenderEmailLocalPart"]"
+                  Value="LocalPart" ValueChanged="LocalPartChanged" Immediate="true"
+                  Required="true" RequiredError="@L["ThisFieldIsRequired"]"
+                  MaxLength="@MaxLength.EmailAddress.LocalPart" Validation="@(new Func<string, string?>(ValidateLocalPart))"
+                  Style="flex: 1 1 0; min-width: 0;" />
+    <MudSelect T="string" Label="@L["SenderEmailDomain"]"
+               Value="SelectedDomain" ValueChanged="DomainChanged" Strict="true"
+               Comparer="StringComparer.OrdinalIgnoreCase"
+               Required="true" RequiredError="@L["ThisFieldIsRequired"]"
+               Validation="@(new Func<string, string?>(ValidateDomain))"
+               Style="flex: 1 1 0; min-width: 0;">
+        @foreach (var domain in Domains.Domains)
+        {
+            <MudSelectItem T="string" Value="@domain">@($"@{domain}")</MudSelectItem>
+        }
+    </MudSelect>
+</MudStack>

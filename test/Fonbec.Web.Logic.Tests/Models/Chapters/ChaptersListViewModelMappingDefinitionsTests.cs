@@ -17,6 +17,7 @@ public class ChaptersListViewModelMappingDefinitionsTests : MappingTestBase
         {
             ChapterId = 314,
             ChapterName = "Test Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             IsChapterActive = isChapterActive
         };
 

@@ -8,7 +8,9 @@ public record UpdateChapterInputModel(
     int ChapterId,
     string ChapterUpdatedName,
     string ChapterUpdatedNotes,
-    int UpdatedById
+    int UpdatedById,
+    string SenderEmailLocalPart,
+    string SenderEmailDomain
 );
 
 public class UpdateChapterInputModelMappingDefinitions : IRegister

@@ -55,17 +55,20 @@ public class RecipientMessageNotificationServiceTests
                 && html.Contains("Ver todos los mensajes para becarios")
                 && !html.Contains("/padrinos")
                 && !html.Contains("/empresas")
-                && !html.Contains("<b>becario</b>")));
+                && !html.Contains("<b>becario</b>")),
+            Arg.Any<int?>());
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
             Arg.Is<Recipient>(recipient => recipient.EmailAddress != "<mediador@test.com>"),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _repository.Received(1).MarkFacilitatorNotifiedAsync(MessageId, UtcNow.UtcDateTime);
         _logger.Text.Should().NotContain(Body);
     }
@@ -92,7 +95,8 @@ public class RecipientMessageNotificationServiceTests
                 && html.Contains("Hacele llegar el mensaje a María")
                 && !html.Contains("su padrino")
                 && !html.Contains("su madrina")
-                && html.Contains("https://fonbec.test/mensajes-para-becarios")));
+                && html.Contains("https://fonbec.test/mensajes-para-becarios")),
+            Arg.Any<int?>());
         await _repository.Received(1).MarkFacilitatorNotifiedAsync(MessageId, UtcNow.UtcDateTime);
     }
 
@@ -107,7 +111,7 @@ public class RecipientMessageNotificationServiceTests
         await CreateService().NotifyFacilitatorOfRecipientMessageAsync(MessageId, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _repository.DidNotReceive().MarkFacilitatorNotifiedAsync(Arg.Any<long>(), Arg.Any<DateTime>());
         _logger.Text.Should().NotContain("CUERPO-SECRETO");
         _logger.Text.Should().Contain(MessageId.ToString());
@@ -118,7 +122,7 @@ public class RecipientMessageNotificationServiceTests
     {
         Notice(isCompany: false, sender: "Ana Pérez", student: "Juan García");
         _emailMessageSender
-            .SendEmailAsync(Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>())
+            .SendEmailAsync(Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>())
             .ThrowsAsync(new InvalidOperationException("permanent"));
 
         var act = async () => await CreateService().NotifyFacilitatorOfRecipientMessageAsync(
@@ -128,7 +132,8 @@ public class RecipientMessageNotificationServiceTests
         await _emailMessageSender.Received(3).SendEmailAsync(
             Arg.Is<Recipient>(recipient => recipient.EmailAddress == "<mediador@test.com>"),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _repository.DidNotReceive().MarkFacilitatorNotifiedAsync(Arg.Any<long>(), Arg.Any<DateTime>());
         _logger.Text.Should().NotContain("CUERPO-SECRETO");
     }
@@ -138,7 +143,7 @@ public class RecipientMessageNotificationServiceTests
     {
         Notice(isCompany: false, sender: "Ana Pérez", student: "Juan García");
         _emailMessageSender
-            .SendEmailAsync(Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>())
+            .SendEmailAsync(Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>())
             .Returns(
                 _ => throw new InvalidOperationException("transient"),
                 _ => Task.CompletedTask);
@@ -148,7 +153,8 @@ public class RecipientMessageNotificationServiceTests
         await _emailMessageSender.Received(2).SendEmailAsync(
             Arg.Is<Recipient>(recipient => recipient.EmailAddress == "<mediador@test.com>"),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _repository.Received(1).MarkFacilitatorNotifiedAsync(MessageId, UtcNow.UtcDateTime);
     }
 
@@ -164,7 +170,7 @@ public class RecipientMessageNotificationServiceTests
         await CreateService().NotifyFacilitatorOfRecipientMessageAsync(MessageId, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _repository.DidNotReceive().MarkFacilitatorNotifiedAsync(Arg.Any<long>(), Arg.Any<DateTime>());
     }
 
@@ -177,7 +183,7 @@ public class RecipientMessageNotificationServiceTests
         await CreateService().NotifyFacilitatorOfRecipientMessageAsync(MessageId, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<Recipient>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _repository.DidNotReceive().MarkFacilitatorNotifiedAsync(Arg.Any<long>(), Arg.Any<DateTime>());
     }
 
