@@ -8,8 +8,6 @@ namespace Fonbec.Web.Ui.Components.NonPages.Selectors;
 
 public partial class ProvisionedDomainSelector
 {
-    private string SelectedDomain => string.IsNullOrWhiteSpace(Domain) ? Domains.Domains[0] : Domain;
-
     [Parameter]
     public string LocalPart { get; set; } = string.Empty;
 
@@ -27,14 +25,6 @@ public partial class ProvisionedDomainSelector
 
     [Inject]
     public IStringLocalizer<SharedResources> L { get; set; } = default!;
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (string.IsNullOrWhiteSpace(Domain))
-        {
-            await DomainChanged.InvokeAsync(Domains.Domains[0]);
-        }
-    }
 
     private string? ValidateLocalPart(string value)
     {

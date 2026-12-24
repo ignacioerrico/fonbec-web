@@ -7,7 +7,7 @@
                   MaxLength="@MaxLength.EmailAddress.LocalPart" Validation="@(new Func<string, string?>(ValidateLocalPart))"
                   Style="flex: 1 1 0; min-width: 0;" />
     <MudSelect T="string" Label="@L["SenderEmailDomain"]"
-               Value="SelectedDomain" ValueChanged="DomainChanged" Strict="true"
+               Value="Domain" ValueChanged="DomainChanged" Strict="true"
                Comparer="StringComparer.OrdinalIgnoreCase"
                Required="true" RequiredError="@L["ThisFieldIsRequired"]"
                Validation="@(new Func<string, string?>(ValidateDomain))"

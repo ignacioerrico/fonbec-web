@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Bunit;
+using FluentAssertions;
 using Fonbec.Web.Logic.Email;
 using Fonbec.Web.Logic.Models.Chapters.Input;
 using Fonbec.Web.Logic.Models.Results;
@@ -18,6 +19,27 @@ namespace Fonbec.Web.Ui.Tests.Components.Chapters;
 
 public class ChapterFormsTests : BunitContext
 {
+    [Fact]
+    public void CreatingChapterDefaultsToFirstProvisionedSenderDomain()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddMudServices();
+        LocalizationSetup.AddFonbecLocalization(Services);
+        Services.AddSingleton(new ProvisionedEmailDomains(new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Email:ProvisionedDomains:0"] = "fonbec.org" }).Build()));
+        var auth = AddAuthorization();
+        auth.SetAuthorized("Admin");
+        auth.SetRoles("Admin");
+        auth.SetPolicies(nameof(ChapterCreate));
+        auth.SetClaims(new Claim(ClaimTypes.NameIdentifier, "2"));
+        Services.AddSingleton(Substitute.For<IChapterService>());
+        Render<MudPopoverProvider>();
+
+        var page = Render<ChapterCreate>();
+
+        page.FindComponent<ProvisionedDomainSelector>().Instance.Domain.Should().Be("fonbec.org");
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

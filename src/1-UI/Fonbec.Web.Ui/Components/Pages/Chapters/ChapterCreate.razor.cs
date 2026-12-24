@@ -53,6 +53,12 @@ public partial class ChapterCreate : AuthenticationRequiredComponentBase
     [Inject]
     public ProvisionedEmailDomains Domains { get; set; } = null!;
 
+    protected override async Task OnInitializedAsync()
+    {
+        _bindModel.SenderEmailDomain = Domains.Domains[0];
+        await base.OnInitializedAsync();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
