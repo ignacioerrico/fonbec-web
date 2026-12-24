@@ -86,8 +86,9 @@ public class ChapterFormsTests : BunitContext
         }
 
         var saveText = Services.GetRequiredService<MudLocalizer>()["MudDataGrid_Save"].Value;
-        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == saveText)
-            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await dialogs.InvokeAsync(() => dialogs.FindAll("button")
+            .Single(button => button.TextContent.Trim() == saveText)
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
 
         await chapters.Received(1).UpdateChapterAsync(Arg.Is<UpdateChapterInputModel>(
             input => input.ChapterId == 7 && input.UpdatedById == 2
