@@ -62,6 +62,9 @@
         {
             <MudPaper Class="pa-4" Elevation="2">
                 <MudText Typo="Typo.h6" GutterBottom="true">@L["EmailMessages"]</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary mb-2">
+                    <strong>@L["SenderEmailAddress"]:</strong> @_emailSettings.SenderEmailAddress
+                </MudText>
                 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">
                     @L["SubjectTextAppendDescription"]
                 </MudText>
