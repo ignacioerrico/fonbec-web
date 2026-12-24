@@ -247,6 +247,7 @@ public class SponsorRepositorySendAlsoToTests
         {
             Id = 1,
             Name = "Norte",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = 1,
             CreatedOnUtc = DateTime.UtcNow,
             IsActive = true,
@@ -255,6 +256,7 @@ public class SponsorRepositorySendAlsoToTests
         {
             Id = 2,
             Name = "Sur",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = 1,
             CreatedOnUtc = DateTime.UtcNow,
             IsActive = true,

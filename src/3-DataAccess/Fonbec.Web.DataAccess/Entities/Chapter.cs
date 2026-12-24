@@ -9,6 +9,8 @@ public class Chapter : Auditable
 
     public string Name { get; set; } = string.Empty;
 
+    public string SenderEmailAddress { get; set; } = null!;
+
     /// <summary>
     /// Applies to every document type. Existing decisions are left as they are.
     /// </summary>

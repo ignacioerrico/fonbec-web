@@ -264,6 +264,7 @@ internal sealed class DocumentTestFixture
         {
             Id = chapterId,
             Name = $"Chapter {chapterId}",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = UploaderId,
             CreatedOnUtc = DateTime.UtcNow,
             IsActive = true,
@@ -380,6 +381,7 @@ internal sealed class DocumentTestFixture
         {
             Id = ChapterId,
             Name = "Test Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = UploaderId,
             CreatedOnUtc = DateTime.UtcNow,
             IsActive = true,

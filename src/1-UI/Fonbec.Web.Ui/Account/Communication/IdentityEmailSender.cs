@@ -41,6 +41,7 @@ internal sealed class IdentityEmailSender(
         await emailMessageSender.SendEmailAsync(
             new Recipient(email, user.FullName()),
             message.Subject,
-            message.HtmlBody);
+            message.HtmlBody,
+            user.ChapterId);
     }
 }

@@ -1,4 +1,7 @@
-﻿using Fonbec.Web.DataAccess.Constants;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Encodings.Web;
+using Fonbec.Web.DataAccess.Constants;
+using Fonbec.Web.Logic.Email;
 using Fonbec.Web.Logic.Models.Chapters.Input;
 using Fonbec.Web.Logic.Services;
 using Fonbec.Web.Ui.Constants;
@@ -24,8 +27,37 @@ public partial class ChapterCreate : AuthenticationRequiredComponentBase
                                        || _saving
                                        || !_formValidationSucceeded;
 
+    private string? SenderEmailForMailFromWarning
+    {
+        get
+        {
+            try
+            {
+                return Domains.BuildAddress(_bindModel.SenderEmailLocalPart, _bindModel.SenderEmailDomain);
+            }
+            catch (ValidationException)
+            {
+                return null;
+            }
+        }
+    }
+
+    private MarkupString GetSenderEmailMailFromWarning(string senderEmail) =>
+        (MarkupString)L["SenderEmailMailFromWarning",
+            HtmlEncoder.Default.Encode(senderEmail),
+            HtmlEncoder.Default.Encode(_bindModel.SenderEmailDomain)].Value;
+
     [Inject]
     public IChapterService ChapterService { get; set; } = null!;
+
+    [Inject]
+    public ProvisionedEmailDomains Domains { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _bindModel.SenderEmailDomain = Domains.Domains[0];
+        await base.OnInitializedAsync();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -52,12 +84,16 @@ public partial class ChapterCreate : AuthenticationRequiredComponentBase
         var createChapterInputModel = new CreateChapterInputModel(
             _bindModel.ChapterName,
             _bindModel.ChapterNotes,
-            FonbecClaim.UserId);
+            FonbecClaim.UserId,
+            _bindModel.SenderEmailLocalPart,
+            _bindModel.SenderEmailDomain);
 
         var result = await ChapterService.CreateChapterAsync(createChapterInputModel);
         if (!result.AnyAffectedRows)
         {
-            Snackbar.Add(L["StudentCouldNotBeCreated"], Severity.Error);
+            Snackbar.Add(L[result.Errors?.FirstOrDefault() ?? "StudentCouldNotBeCreated"], Severity.Error);
+            _saving = false;
+            return;
         }
 
         _saving = false;

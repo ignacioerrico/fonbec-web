@@ -28,6 +28,8 @@ public sealed class ChapterEmailTemplateEditor
 
 public sealed class ChapterEmailSettingsEditor
 {
+    public string SenderEmailAddress { get; init; } = string.Empty;
+
     public string SubjectPrefix { get; set; } = EmailMessageCatalog.DefaultSubjectPrefix;
 
     public List<ChapterEmailTemplateEditor> Messages { get; set; } = [];
@@ -59,6 +61,7 @@ public sealed class ChapterEmailSettingsService(IChapterEmailSettingsRepository 
         var saved = settings.Templates.ToDictionary(template => template.Kind);
         return new ChapterEmailSettingsEditor
         {
+            SenderEmailAddress = settings.SenderEmailAddress,
             SubjectPrefix = settings.SubjectPrefix,
             Messages = EmailMessageCatalog.All.Select(definition =>
             {

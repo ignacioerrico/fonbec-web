@@ -228,7 +228,7 @@ public static class NavRoutes
 
     public const string ReviewQueue = "/revisar";
 
-    public const string ChapterSettings = "/filial";
+    public const string ChapterSettings = "/configuracion-filial";
 
     public const string RejectedDocuments = "/rechazados";
 

@@ -147,6 +147,7 @@ public class ManagerUploadRepositoryGetUploadContextTests
         {
             Id = ChapterId,
             Name = "Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = ManagerId,
             CreatedOnUtc = PlanStartsOn,
             IsActive = true,

@@ -157,6 +157,7 @@ public class FacilitatorRepositoryGetCurrentLetterStatusesTests
         {
             Id = ChapterId,
             Name = "Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = UploaderId,
             CreatedOnUtc = BaseUploadedOn,
             IsActive = true,

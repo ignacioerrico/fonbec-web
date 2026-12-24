@@ -20,6 +20,10 @@ internal class ChapterConfiguration : AuditableEntityTypeConfiguration<Chapter>
         builder.Property(ch => ch.DocumentRejectionBehavior)
             .HasDefaultValue(DocumentRejectionBehavior.ReturnToFacilitator);
 
+        builder.Property(ch => ch.SenderEmailAddress)
+            .IsRequired()
+            .HasMaxLength(MaxLength.EmailAddress.CompleteAddress);
+
         builder.Property(ch => ch.ShareApprovedReportCardsWithSponsors)
             .HasDefaultValue(true);
 

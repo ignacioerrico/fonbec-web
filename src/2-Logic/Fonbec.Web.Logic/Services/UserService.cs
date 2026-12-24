@@ -166,7 +166,8 @@ public class UserService(
                     createUserInputDataModel.UserEmail,
                     $"{createUserInputDataModel.UserFirstName} {createUserInputDataModel.UserLastName}"),
                 accountEmail.Subject,
-                accountEmail.HtmlBody);
+                accountEmail.HtmlBody,
+                createUserInputDataModel.UserChapterId);
         }
 
         return (userId, errors);
@@ -261,7 +262,8 @@ public class UserService(
             await emailMessageSender.SendEmailAsync(
                 new Recipient(userEmail, user?.UserFullName),
                 passwordEmail.Subject,
-                passwordEmail.HtmlBody);
+                passwordEmail.HtmlBody,
+                user?.ChapterId);
         }
 
         return identityResult;

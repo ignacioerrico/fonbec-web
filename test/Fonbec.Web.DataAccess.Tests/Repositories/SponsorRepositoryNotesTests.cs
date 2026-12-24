@@ -85,7 +85,7 @@ public class SponsorRepositoryNotesTests
             LastName = "Admin",
             CreatedOnUtc = DateTime.UtcNow,
         });
-        db.Set<Chapter>().Add(new Chapter { Id = 1, Name = "Test", CreatedById = 1 });
+        db.Set<Chapter>().Add(new Chapter { Id = 1, Name = "Test", SenderEmailAddress = "notifications@fonbec.org", CreatedById = 1 });
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         await new SponsorRepository(factory).CreateSponsorAsync(new CreateSponsorInputDataModel
         {

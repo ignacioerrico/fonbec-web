@@ -190,8 +190,24 @@ public class LetterPlanProgressRepositoryTests
         await using var db = await factory.CreateDbContextAsync();
 
         db.Set<Chapter>().AddRange(
-            new Chapter { Id = ChapterId, Name = "Córdoba", CreatedById = 1, CreatedOnUtc = UtcNow, IsActive = true },
-            new Chapter { Id = OtherChapterId, Name = "Otra", CreatedById = 1, CreatedOnUtc = UtcNow, IsActive = true });
+            new Chapter
+            {
+                Id = ChapterId,
+                Name = "Córdoba",
+                SenderEmailAddress = "notifications@fonbec.org",
+                CreatedById = 1,
+                CreatedOnUtc = UtcNow,
+                IsActive = true
+            },
+            new Chapter
+            {
+                Id = OtherChapterId,
+                Name = "Otra",
+                SenderEmailAddress = "notifications@fonbec.org",
+                CreatedById = 1,
+                CreatedOnUtc = UtcNow,
+                IsActive = true
+            });
 
         db.Users.Add(new FonbecWebUser
         {

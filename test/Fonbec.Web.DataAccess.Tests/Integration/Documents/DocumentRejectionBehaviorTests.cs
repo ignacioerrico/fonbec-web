@@ -35,7 +35,7 @@ public class DocumentRejectionBehaviorTests
             Arg.Is<string>(html =>
                 html.Contains($"Se rechazó {phrase} de Maria Garcia.")
                 && html.Contains("Motivo: Ilegible")
-                && html.Contains("/mediadores/mis-becarios")));
+                && html.Contains("/mediadores/mis-becarios")), Arg.Any<int?>());
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class DocumentRejectionBehaviorTests
         await fixture.EmailSender.DidNotReceive().SendEmailAsync(
             Arg.Is<Recipient>(recipient => recipient.EmailAddress == "<uploader@fonbec.test>"),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
         await fixture.EmailSender.Received(1).SendEmailAsync(
             Arg.Is<Recipient>(recipient =>
                 recipient.EmailAddress == "<manager@fonbec.test>"
@@ -70,7 +70,7 @@ public class DocumentRejectionBehaviorTests
             Arg.Is<string>(html =>
                 html.Contains($"Se rechazó {phrase} de Maria Garcia.")
                 && html.Contains("Se requiere tu decisión.")
-                && html.Contains("/rechazados")));
+                && html.Contains("/rechazados")), Arg.Any<int?>());
 
         var stillHeld = await fixture.DocumentRepository.SetChapterRejectionBehaviorAsync(
             fixture.ChapterId, DocumentRejectionBehavior.ReturnToFacilitator, fixture.ManagerId);
@@ -101,7 +101,7 @@ public class DocumentRejectionBehaviorTests
                 recipient.EmailAddress == "<uploader@fonbec.test>"
                 && recipient.DisplayName == "\"uploader User\""),
             "FONBEC | Documento rechazado",
-            Arg.Is<string>(html => html.Contains("Se rechazó el documento de Maria Garcia.")));
+            Arg.Is<string>(html => html.Contains("Se rechazó el documento de Maria Garcia.")), Arg.Any<int?>());
     }
 
     [Fact]
@@ -134,13 +134,13 @@ public class DocumentRejectionBehaviorTests
         await fixture.EmailSender.DidNotReceive().SendEmailAsync(
             Arg.Is<Recipient>(recipient => recipient.EmailAddress == "<uploader@fonbec.test>"),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
         await fixture.EmailSender.Received(1).SendEmailAsync(
             Arg.Is<IReadOnlyList<Recipient>>(to => to.Any(r => r.EmailAddress.Contains("sponsor.a@test.com"))),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             "FONBEC | Nueva carta disponible",
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class DocumentRejectionBehaviorTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
 
         var history = await fixture.DocumentService.GetSharedDocumentsAsync(fixture.SponsorAToken, fixture.StudentId);
         history.IsAuthorized.Should().BeTrue();
@@ -238,7 +238,7 @@ public class DocumentRejectionBehaviorTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
 
         var companyHistory = await fixture.DocumentService.GetSharedDocumentsForCompanyAsync(
             fixture.CompanyToken, fixture.CompanyStudentId);

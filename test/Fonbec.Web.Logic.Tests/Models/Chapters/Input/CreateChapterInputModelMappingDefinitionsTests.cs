@@ -13,7 +13,9 @@ public class CreateChapterInputModelMappingDefinitionsTests : MappingTestBase
         var input = new CreateChapterInputModel(
             ChapterName: "Test Chapter",
             ChapterNotes: "Some personal notes",
-            ChapterCreatedById: 42
+            ChapterCreatedById: 42,
+            SenderEmailLocalPart: "notifications",
+            SenderEmailDomain: "fonbec.org"
         );
 
         var result = input.Adapt<CreateChapterInputDataModel>(Config);
@@ -29,7 +31,9 @@ public class CreateChapterInputModelMappingDefinitionsTests : MappingTestBase
         var input = new CreateChapterInputModel(
             ChapterName: string.Empty,
             ChapterNotes: "Some personal notes",
-            ChapterCreatedById: 42
+            ChapterCreatedById: 42,
+            SenderEmailLocalPart: "notifications",
+            SenderEmailDomain: "fonbec.org"
         );
 
         var result = () => input.Adapt<CreateChapterInputDataModel>(Config);
@@ -44,7 +48,9 @@ public class CreateChapterInputModelMappingDefinitionsTests : MappingTestBase
         var input = new CreateChapterInputModel(
             ChapterName: "  chApter naMe   ",
             ChapterNotes: "Some personal notes",
-            ChapterCreatedById: 42
+            ChapterCreatedById: 42,
+            SenderEmailLocalPart: "notifications",
+            SenderEmailDomain: "fonbec.org"
         );
 
         var result = input.Adapt<CreateChapterInputDataModel>(Config);
@@ -58,7 +64,9 @@ public class CreateChapterInputModelMappingDefinitionsTests : MappingTestBase
         var input = new CreateChapterInputModel(
             ChapterName: "Test Chapter",
             ChapterNotes: "  Some personal notes   ",
-            ChapterCreatedById: 42
+            ChapterCreatedById: 42,
+            SenderEmailLocalPart: "notifications",
+            SenderEmailDomain: "fonbec.org"
         );
 
         var result = input.Adapt<CreateChapterInputDataModel>(Config);
@@ -76,7 +84,9 @@ public class CreateChapterInputModelMappingDefinitionsTests : MappingTestBase
         var input = new CreateChapterInputModel(
             ChapterName: "Test Chapter",
             ChapterNotes: chapterNotes,
-            ChapterCreatedById: 42
+            ChapterCreatedById: 42,
+            SenderEmailLocalPart: "notifications",
+            SenderEmailDomain: "fonbec.org"
         );
 
         var result = input.Adapt<CreateChapterInputDataModel>(Config);

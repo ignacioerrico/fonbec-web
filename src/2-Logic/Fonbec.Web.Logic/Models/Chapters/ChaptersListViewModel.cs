@@ -1,5 +1,4 @@
-﻿using Fonbec.Web.DataAccess.DataModels;
-using Fonbec.Web.DataAccess.DataModels.Chapters;
+﻿using Fonbec.Web.DataAccess.DataModels.Chapters;
 using Fonbec.Web.Logic.ExtensionMethods;
 using Mapster;
 
@@ -8,6 +7,9 @@ namespace Fonbec.Web.Logic.Models.Chapters;
 public class ChaptersListViewModel : AuditableViewModel, IDetectChanges<ChaptersListViewModel>
 {
     public int ChapterId { get; set; }
+    public string SenderEmailLocalPart { get; set; } = string.Empty;
+    public string SenderEmailDomain { get; set; } = string.Empty;
+    public string SenderEmailAddress => $"{SenderEmailLocalPart}@{SenderEmailDomain}";
     public string ChapterName { get; init; } = string.Empty;
     public bool IsChapterActive { get; set; }
 
@@ -23,6 +25,7 @@ public class ChaptersListViewModel : AuditableViewModel, IDetectChanges<Chapters
 
     public bool IsIdenticalTo(ChaptersListViewModel other) =>
         ChapterName == other.ChapterName.NormalizeText()
+        && SenderEmailAddress == other.SenderEmailAddress
         && Notes == other.Notes.NullOrTrimmed();
 }
 
@@ -55,6 +58,8 @@ public class ChaptersListViewModelMappingDefinitions : IRegister
     {
         config.NewConfig<AllChaptersDataModel, ChaptersListViewModel>()
             .Map(dest => dest.ChapterId, src => src.ChapterId)
+            .Map(dest => dest.SenderEmailLocalPart, src => src.SenderEmailAddress.Substring(0, src.SenderEmailAddress.LastIndexOf('@')))
+            .Map(dest => dest.SenderEmailDomain, src => src.SenderEmailAddress.Substring(src.SenderEmailAddress.LastIndexOf('@') + 1))
             .Map(dest => dest.ChapterName, src => src.ChapterName)
             .Map(dest => dest.IsChapterActive, src => src.IsChapterActive);
 

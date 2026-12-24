@@ -71,6 +71,7 @@ public class LetterPlanStatisticsRepositoryTests
         {
             Id = chapterId,
             Name = "Córdoba",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = 1,
             CreatedOnUtc = UtcNow,
             IsActive = true,

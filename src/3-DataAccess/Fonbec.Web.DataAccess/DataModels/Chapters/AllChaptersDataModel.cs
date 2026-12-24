@@ -6,6 +6,8 @@ public class AllChaptersDataModel(Auditable auditable) : AuditableDataModel(audi
 {
     public int ChapterId { get; set; }
 
+    public string SenderEmailAddress { get; set; } = null!;
+
     public string ChapterName { get; set; } = null!;
 
     public bool IsChapterActive { get; set; }

@@ -154,6 +154,7 @@ public class FacilitatorRepositoryGetUploadContextTests
         {
             Id = ChapterId,
             Name = "Chapter",
+            SenderEmailAddress = "notifications@fonbec.org",
             CreatedById = FacilitatorId,
             CreatedOnUtc = PlanStartsOn,
             IsActive = true,

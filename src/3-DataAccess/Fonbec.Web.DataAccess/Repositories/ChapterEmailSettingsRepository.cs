@@ -30,6 +30,7 @@ public class ChapterEmailSettingsRepository(IDbContextFactory<FonbecWebDbContext
             .Select(chapter => new ChapterEmailSettingsDataModel
             {
                 ChapterName = chapter.Name,
+                SenderEmailAddress = chapter.SenderEmailAddress,
                 SubjectPrefix = chapter.EmailSubjectPrefix,
                 Templates = chapter.EmailTemplates
                     .Select(template => new ChapterEmailTemplateDataModel

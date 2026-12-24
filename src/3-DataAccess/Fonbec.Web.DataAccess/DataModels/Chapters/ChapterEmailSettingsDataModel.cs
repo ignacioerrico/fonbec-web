@@ -6,6 +6,8 @@ public sealed class ChapterEmailSettingsDataModel
 {
     public string ChapterName { get; init; } = string.Empty;
 
+    public string SenderEmailAddress { get; init; } = string.Empty;
+
     public string SubjectPrefix { get; init; } = "FONBEC |";
 
     public IReadOnlyList<ChapterEmailTemplateDataModel> Templates { get; init; } = [];

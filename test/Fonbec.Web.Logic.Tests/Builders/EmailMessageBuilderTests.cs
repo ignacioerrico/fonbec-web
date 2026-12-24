@@ -30,14 +30,12 @@ public class EmailMessageBuilderTests
     }
 
     [Fact]
-    public void ShouldThrowNullReferenceException_WhenEmailFromNotSet()
+    public void RejectsMissingExplicitSender()
     {
-        // Configuration will return null when trying to get the section Email:From
         var emailMessageBuilder =
-            () => new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody);
+            () => new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "");
 
-        emailMessageBuilder.Should().Throw<NullReferenceException>()
-            .WithMessage("Email:From not set.");
+        emailMessageBuilder.Should().Throw<ArgumentException>();
     }
 
     [Fact]
@@ -51,7 +49,7 @@ public class EmailMessageBuilderTests
             .GetSection("Email:From")
             .Returns(configurationSection);
 
-        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody);
+        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "from@email.com");
 
         // Act
         var emailMessage = emailMessageBuilder.Build();
@@ -98,7 +96,7 @@ public class EmailMessageBuilderTests
             .GetSection("Email:ReplyToEmail")
             .Returns(configurationSectionEmailReplyToEmail);
 
-        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody);
+        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "from@email.com");
 
         // Act
         var emailMessage = emailMessageBuilder.Build();
@@ -155,7 +153,7 @@ public class EmailMessageBuilderTests
             .GetSection("Email:ReplyToDisplayName")
             .Returns(configurationSectionEmailReplyToDisplayName);
 
-        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody);
+        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "from@email.com");
 
         // Act
         var emailMessage = emailMessageBuilder.Build();
@@ -209,7 +207,7 @@ public class EmailMessageBuilderTests
             .GetSection("Email:From")
             .Returns(configurationSectionEmailFrom);
 
-        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody);
+        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "from@email.com");
         emailMessageBuilder.Cc.AddRange(cc);
         emailMessageBuilder.Bcc.AddRange(bcc);
 
@@ -261,7 +259,7 @@ public class EmailMessageBuilderTests
             .GetSection("Email:From")
             .Returns(configurationSectionEmailFrom);
 
-        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody)
+        var emailMessageBuilder = new EmailMessageBuilder(_configuration, _to, _subject, _htmlBody, "from@email.com")
         {
             BodyPlainText = "Message in plain text"
         };

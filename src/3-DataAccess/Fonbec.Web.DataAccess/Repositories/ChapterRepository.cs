@@ -13,6 +13,8 @@ public interface IChapterRepository
     Task<ChapterDirectoryDataModel> GetChapterDirectoryAsync();
     Task<int> CreateChapterAsync(CreateChapterInputDataModel dataModel);
     Task<int> UpdateChapterAsync(UpdateChapterInputDataModel dataModel);
+    Task<int> DeleteChapterAsync(int chapterId);
+    Task<Dictionary<int, string>> GetSenderAddressesAsync();
 }
 
 public class ChapterRepository(IDbContextFactory<FonbecWebDbContext> dbContext) : IChapterRepository
@@ -42,6 +44,7 @@ public class ChapterRepository(IDbContextFactory<FonbecWebDbContext> dbContext) 
             .Select(ch => new AllChaptersDataModel(ch)
             {
                 ChapterId = ch.Id,
+                SenderEmailAddress = ch.SenderEmailAddress,
                 ChapterName = ch.Name,
                 Notes = ch.Notes,
                 IsChapterActive = ch.IsActive
@@ -134,12 +137,15 @@ public class ChapterRepository(IDbContextFactory<FonbecWebDbContext> dbContext) 
         var chapter = new Chapter
         {
             Name = dataModel.ChapterName,
+            SenderEmailAddress = dataModel.SenderEmailAddress,
             Notes = dataModel.ChapterNotes,
             CreatedById = dataModel.ChapterCreatedById,
         };
 
         db.Chapters.Add(chapter);
-        return await db.SaveChangesAsync();
+        var affectedRows = await db.SaveChangesAsync();
+        dataModel.ChapterId = chapter.Id;
+        return affectedRows;
     }
 
     public async Task<int> UpdateChapterAsync(UpdateChapterInputDataModel dataModel)
@@ -154,10 +160,30 @@ public class ChapterRepository(IDbContextFactory<FonbecWebDbContext> dbContext) 
         }
 
         chapterDb.Name = dataModel.ChapterUpdatedName;
+        chapterDb.SenderEmailAddress = dataModel.SenderEmailAddress;
         chapterDb.Notes = dataModel.ChapterUpdatedNotes;
         chapterDb.LastUpdatedById = dataModel.UpdatedById;
 
         db.Chapters.Update(chapterDb);
         return await db.SaveChangesAsync();
+    }
+
+    public async Task<int> DeleteChapterAsync(int chapterId)
+    {
+        await using var db = await dbContext.CreateDbContextAsync();
+        var chapter = await db.Chapters.FindAsync(chapterId);
+        if (chapter is null)
+        {
+            return 0;
+        }
+
+        db.Chapters.Remove(chapter);
+        return await db.SaveChangesAsync();
+    }
+
+    public async Task<Dictionary<int, string>> GetSenderAddressesAsync()
+    {
+        await using var db = await dbContext.CreateDbContextAsync();
+        return await db.Chapters.AsNoTracking().ToDictionaryAsync(ch => ch.Id, ch => ch.SenderEmailAddress);
     }
 }

@@ -4,43 +4,62 @@ using Fonbec.Web.Logic.Builders;
 using Fonbec.Web.Logic.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Fonbec.Web.Logic.Email;
 
 namespace Fonbec.Web.Logic.Util;
 
 public interface IEmailMessageSender
 {
-    Task SendEmailAsync(string email, string subject, string htmlMessage);
+    Task SendEmailAsync(string email, string subject, string htmlMessage, int? chapterId = null);
 
-    Task SendEmailAsync(Recipient recipient, string subject, string htmlMessage);
+    Task SendEmailAsync(Recipient recipient, string subject, string htmlMessage, int? chapterId = null);
 
     Task SendEmailAsync(
         IReadOnlyList<Recipient> to,
         IReadOnlyList<Recipient> cc,
         IReadOnlyList<Recipient> bcc,
         string subject,
-        string htmlMessage);
+        string htmlMessage,
+        int? chapterId = null);
 }
 
 public class EmailMessageSender(
     IConfiguration configuration,
     ILogger<EmailMessageSender> logger,
-    EmailClient emailClient)
+    EmailClient emailClient,
+    IChapterSenderAddressProvider senderAddresses,
+    ProvisionedEmailDomains domains)
     : IEmailMessageSender
 {
-    public Task SendEmailAsync(string email, string subject, string htmlMessage) =>
-        SendEmailAsync([new Recipient(email)], [], [], subject, htmlMessage);
+    public Task SendEmailAsync(string email, string subject, string htmlMessage, int? chapterId = null) =>
+        SendEmailAsync([new Recipient(email)], [], [], subject, htmlMessage, chapterId);
 
-    public Task SendEmailAsync(Recipient recipient, string subject, string htmlMessage) =>
-        SendEmailAsync([recipient], [], [], subject, htmlMessage);
+    public Task SendEmailAsync(Recipient recipient, string subject, string htmlMessage, int? chapterId = null) =>
+        SendEmailAsync([recipient], [], [], subject, htmlMessage, chapterId);
 
     public async Task SendEmailAsync(
         IReadOnlyList<Recipient> to,
         IReadOnlyList<Recipient> cc,
         IReadOnlyList<Recipient> bcc,
         string subject,
-        string htmlMessage)
+        string htmlMessage,
+        int? chapterId = null)
     {
-        var emailMessageBuilder = new EmailMessageBuilder(configuration, to.ToList(), subject, htmlMessage);
+        string senderAddress;
+        try
+        {
+            senderAddress = chapterId is { } id
+                ? senderAddresses.GetSenderAddress(id)
+                : domains.IdentitySenderAddress
+                  ?? throw new InvalidOperationException("Email:IdentitySenderAddress is required for emails without a chapter.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            logger.LogError(ex, "Sender resolution failed for chapter {ChapterId}; email was not sent", chapterId);
+            throw;
+        }
+
+        var emailMessageBuilder = new EmailMessageBuilder(configuration, [.. to], subject, htmlMessage, senderAddress);
         emailMessageBuilder.Cc.AddRange(cc);
         emailMessageBuilder.Bcc.AddRange(bcc);
 

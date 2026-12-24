@@ -22,6 +22,17 @@ public static class MaxLength
         public const int EmailSubjectPrefix = 50;
     }
 
+    /// <summary>
+    /// Values according to the email standards (RFC 5321, RFC 5322, and RFC 1035).
+    /// </summary>
+    public static class EmailAddress
+    {
+        public const int LocalPart = 64;
+        public const int Domain = 253;
+        public const int IndividualDomain = 63;
+        public const int CompleteAddress = 254;
+    }
+
     public static class ChapterEmailTemplate
     {
         public const int Subject = 200;

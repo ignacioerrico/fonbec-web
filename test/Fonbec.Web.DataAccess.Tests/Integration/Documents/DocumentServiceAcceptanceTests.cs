@@ -289,7 +289,7 @@ public class DocumentServiceAcceptanceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => bcc.Count == 0),
             Arg.Any<string>(),
-            Arg.Is<string>(html => html.Contains($"/padrinos/{_fixture.SponsorAToken}/{_fixture.StudentId}")));
+            Arg.Is<string>(html => html.Contains($"/padrinos/{_fixture.SponsorAToken}/{_fixture.StudentId}")), Arg.Any<int?>());
     }
 
     [Fact]
@@ -332,13 +332,13 @@ public class DocumentServiceAcceptanceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => bcc.Count == 0),
             Arg.Any<string>(),
-            Arg.Is<string>(html => html.Contains($"/padrinos/{_fixture.CompanyLinkedSponsorToken}/")));
+            Arg.Is<string>(html => html.Contains($"/padrinos/{_fixture.CompanyLinkedSponsorToken}/")), Arg.Any<int?>());
         await _fixture.EmailSender.Received(1).SendEmailAsync(
             Arg.Is<IReadOnlyList<Recipient>>(to => to.Count == 1 && to[0].EmailAddress == $"<{DocumentTestFixture.CompanyEmail}>"),
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => bcc.Count == 0),
             Arg.Any<string>(),
-            Arg.Is<string>(html => html.Contains("Acme SA") && html.Contains("/empresas/")));
+            Arg.Is<string>(html => html.Contains("Acme SA") && html.Contains("/empresas/")), Arg.Any<int?>());
     }
 
     [Fact]
@@ -367,7 +367,7 @@ public class DocumentServiceAcceptanceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
     }
 
     [Fact]
@@ -402,13 +402,13 @@ public class DocumentServiceAcceptanceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
         await _fixture.EmailSender.Received(1).SendEmailAsync(
             Arg.Is<IReadOnlyList<Recipient>>(to => to.Count == 1 && to[0].EmailAddress == $"<{DocumentTestFixture.CompanyLinkedSponsorEmail}>"),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
     }
 
     [Fact]
@@ -440,7 +440,7 @@ public class DocumentServiceAcceptanceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
 
         var history = await _fixture.DocumentService.GetSharedDocumentsAsync(_fixture.SponsorAToken, _fixture.StudentId);
         history.IsAuthorized.Should().BeTrue();
@@ -475,7 +475,7 @@ public class DocumentServiceAcceptanceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
 
         var companyHistory = await _fixture.DocumentService.GetSharedDocumentsForCompanyAsync(
             _fixture.CompanyToken, _fixture.CompanyStudentId);
@@ -511,7 +511,7 @@ public class DocumentServiceAcceptanceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
     }
 
     [Fact]
@@ -530,13 +530,13 @@ public class DocumentServiceAcceptanceTests
 
         await using var db = await _fixture.Factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         (await db.Set<DocumentShare>().CountAsync(TestContext.Current.CancellationToken)).Should().Be(0);
-        await _fixture.EmailSender.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        await _fixture.EmailSender.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _fixture.EmailSender.DidNotReceive().SendEmailAsync(
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<int?>());
     }
 
     [Fact]

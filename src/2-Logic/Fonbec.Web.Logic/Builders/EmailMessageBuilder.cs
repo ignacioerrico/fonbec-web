@@ -12,10 +12,11 @@ public class EmailMessageBuilder
     public EmailMessageBuilder(IConfiguration configuration,
         List<Recipient> to,
         string subject,
-        string bodyHtml)
+        string bodyHtml,
+        string senderAddress)
     {
-        _from = configuration.GetSection("Email:From").Value
-                ?? throw new NullReferenceException("Email:From not set.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(senderAddress);
+        _from = senderAddress;
 
         var replyToEmail = configuration.GetSection("Email:ReplyToEmail").Value;
         if (replyToEmail is not null && !string.IsNullOrWhiteSpace(replyToEmail))

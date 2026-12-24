@@ -28,6 +28,35 @@ public class DocumentNotificationServiceTests
         new(_documentRepository, _userRepository, _emailMessageSender, _configuration, NullLogger<DocumentNotificationService>.Instance);
 
     [Fact]
+    public async Task SponsorNotificationsPassTheAssociatedChapter_NotTheRecipientRole()
+    {
+        _documentRepository.GetUnnotifiedSharesAsync(42).Returns(
+        [
+            new DocumentShareNotificationDataModel
+            {
+                DocumentShareId = 1, ChapterId = 11, RecipientEmail = "sponsor@test.com",
+                PublicAccessToken = Guid.NewGuid(), StudentId = 1,
+            },
+            new DocumentShareNotificationDataModel
+            {
+                DocumentShareId = 2, ChapterId = 22, RecipientEmail = "company@test.com",
+                IsCompany = true, PublicAccessToken = Guid.NewGuid(), StudentId = 2,
+            },
+        ]);
+
+        await CreateService().NotifySponsorsAsync(42, TestContext.Current.CancellationToken);
+
+        await _emailMessageSender.Received(1).SendEmailAsync(
+            Arg.Is<IReadOnlyList<Recipient>>(to => to[0].EmailAddress == "<sponsor@test.com>"),
+            Arg.Any<IReadOnlyList<Recipient>>(), Arg.Any<IReadOnlyList<Recipient>>(),
+            Arg.Any<string>(), Arg.Any<string>(), 11);
+        await _emailMessageSender.Received(1).SendEmailAsync(
+            Arg.Is<IReadOnlyList<Recipient>>(to => to[0].EmailAddress == "<company@test.com>"),
+            Arg.Any<IReadOnlyList<Recipient>>(), Arg.Any<IReadOnlyList<Recipient>>(),
+            Arg.Any<string>(), Arg.Any<string>(), 22);
+    }
+
+    [Fact]
     public async Task NotifySponsorsAsync_Sends_Email_With_Personalized_Content()
     {
         var token = Guid.NewGuid();
@@ -60,7 +89,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<string>(html =>
                 html.Contains("Hola, Juancito:")
                 && html.Contains("de tu ahijada Mari.")
-                && html.Contains($"https://fonbec.test/padrinos/{token}/7")));
+                && html.Contains($"https://fonbec.test/padrinos/{token}/7")),
+            Arg.Any<int?>());
 
         await _documentRepository.Received(1).MarkShareNotifiedAsync(1, Arg.Any<DateTime>());
     }
@@ -97,7 +127,8 @@ public class DocumentNotificationServiceTests
             "FONBEC | Nuevo documento disponible",
             Arg.Is<string>(html =>
                 html.Contains("Hola, Acme SA:")
-                && html.Contains($"https://fonbec.test/empresas/{token}/7")));
+                && html.Contains($"https://fonbec.test/empresas/{token}/7")),
+            Arg.Any<int?>());
 
         await _documentRepository.Received(1).MarkShareNotifiedAsync(5, Arg.Any<DateTime>());
     }
@@ -128,7 +159,8 @@ public class DocumentNotificationServiceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkShareNotifiedAsync(9, Arg.Any<DateTime>());
     }
 
@@ -156,7 +188,8 @@ public class DocumentNotificationServiceTests
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<string>(),
-                Arg.Any<string>())
+                Arg.Any<string>(),
+                Arg.Any<int?>())
             .Returns(
                 _ => throw new InvalidOperationException("transient"),
                 _ => Task.CompletedTask);
@@ -168,7 +201,8 @@ public class DocumentNotificationServiceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkShareNotifiedAsync(3, Arg.Any<DateTime>());
     }
 
@@ -196,7 +230,8 @@ public class DocumentNotificationServiceTests
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<string>(),
-                Arg.Any<string>())
+                Arg.Any<string>(),
+                Arg.Any<int?>())
             .ThrowsAsync(new InvalidOperationException("permanent"));
 
         await CreateService().NotifySponsorsAsync(42, TestContext.Current.CancellationToken);
@@ -206,7 +241,8 @@ public class DocumentNotificationServiceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.DidNotReceive().MarkShareNotifiedAsync(4, Arg.Any<DateTime>());
     }
 
@@ -245,7 +281,8 @@ public class DocumentNotificationServiceTests
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<IReadOnlyList<Recipient>>(),
                 Arg.Any<string>(),
-                Arg.Any<string>())
+                Arg.Any<string>(),
+                Arg.Any<int?>())
             .ThrowsAsync(new InvalidOperationException("permanent"));
 
         await CreateService().NotifySponsorsAsync(42, TestContext.Current.CancellationToken);
@@ -255,13 +292,15 @@ public class DocumentNotificationServiceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _emailMessageSender.Received(1).SendEmailAsync(
             Arg.Is<IReadOnlyList<Recipient>>(to => Matches(to, new Recipient("ok@test.com"))),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.DidNotReceive().MarkShareNotifiedAsync(10, Arg.Any<DateTime>());
         await _documentRepository.Received(1).MarkShareNotifiedAsync(11, Arg.Any<DateTime>());
     }
@@ -284,7 +323,8 @@ public class DocumentNotificationServiceTests
             "FONBEC | Campaña de Septiembre de 2026 lista para completar",
             Arg.Is<string>(html =>
                 html.Contains("Septiembre de 2026")
-                && html.Contains("https://fonbec.test/planificaciones/88/cartas")));
+                && html.Contains("https://fonbec.test/planificaciones/88/cartas")),
+            Arg.Any<int?>());
     }
 
     [Fact]
@@ -297,9 +337,9 @@ public class DocumentNotificationServiceTests
             3, 88, new DateTime(2026, 9, 1), TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceiveWithAnyArgs()
-            .SendEmailAsync(Arg.Any<Recipient>(), default!, default!);
+            .SendEmailAsync(Arg.Any<Recipient>(), default!, default!, Arg.Any<int?>());
         await _emailMessageSender.DidNotReceiveWithAnyArgs()
-            .SendEmailAsync(default!, default!, default!, default!, default!);
+            .SendEmailAsync(default!, default!, default!, default!, default!, Arg.Any<int?>());
     }
 
     [Fact]
@@ -355,7 +395,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<string>(html =>
                 html.Contains($"https://fonbec.test/padrinos/{token}/7")
                 && !html.Contains("luis@ejemplo.com")
-                && !html.Contains("marta@ejemplo.com")));
+                && !html.Contains("marta@ejemplo.com")),
+            Arg.Any<int?>());
 
         await _documentRepository.Received(1).MarkShareNotifiedAsync(1, Arg.Any<DateTime>());
     }
@@ -395,7 +436,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => bcc.Count == 0),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
     }
 
     [Fact]
@@ -432,7 +474,8 @@ public class DocumentNotificationServiceTests
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<IReadOnlyList<Recipient>>(),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkShareNotifiedAsync(9, Arg.Any<DateTime>());
     }
 
@@ -476,7 +519,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => Matches(bcc, new Recipient("pedro@ejemplo.com", "Pedro Diaz"))),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
     }
 
     [Fact]
@@ -519,7 +563,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => Matches(bcc, new Recipient("luis@ejemplo.com", "Luis Perez"))),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
     }
 
     [Fact]
@@ -562,7 +607,8 @@ public class DocumentNotificationServiceTests
             Arg.Is<IReadOnlyList<Recipient>>(cc => cc.Count == 0),
             Arg.Is<IReadOnlyList<Recipient>>(bcc => Matches(bcc, new Recipient("marta@ejemplo.com", "Marta Gomez"))),
             Arg.Any<string>(),
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkShareNotifiedAsync(1, Arg.Any<DateTime>());
     }
 
@@ -595,7 +641,8 @@ public class DocumentNotificationServiceTests
                 html.Contains("Hola, mediador/mediadora Ana:")
                 && html.Contains("Se rechazó la carta de Mari Garc")
                 && html.Contains("Motivo: Ilegible: falta el sello")
-                && html.Contains("https://fonbec.test/mediadores/mis-becarios")));
+                && html.Contains("https://fonbec.test/mediadores/mis-becarios")),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkFacilitatorRejectionNotifiedAsync(42, Arg.Any<DateTime>());
     }
 
@@ -614,7 +661,7 @@ public class DocumentNotificationServiceTests
         await CreateService().NotifyFacilitatorOfDocumentRejectionAsync(42, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _documentRepository.Received(1).MarkFacilitatorRejectionNotifiedAsync(42, Arg.Any<DateTime>());
     }
 
@@ -632,7 +679,7 @@ public class DocumentNotificationServiceTests
         await CreateService().NotifyFacilitatorOfDocumentRejectionAsync(42, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _documentRepository.DidNotReceive().MarkFacilitatorRejectionNotifiedAsync(
             Arg.Any<long>(), Arg.Any<DateTime>());
     }
@@ -670,13 +717,15 @@ public class DocumentNotificationServiceTests
                 && html.Contains("Se rechazó la carta de Mari Garc")
                 && html.Contains("Se requiere tu decisión.")
                 && html.Contains("Motivo: Ilegible: falta el sello")
-                && html.Contains("https://fonbec.test/rechazados")));
+                && html.Contains("https://fonbec.test/rechazados")),
+            Arg.Any<int?>());
         await _emailMessageSender.Received(1).SendEmailAsync(
             Arg.Is<Recipient>(recipient =>
                 recipient.EmailAddress == "<luis@fonbec.test>"
                 && recipient.DisplayName == "\"Luis Gomez\""),
             "FONBEC | Carta rechazada requiere la decisión de un coordinador",
-            Arg.Any<string>());
+            Arg.Any<string>(),
+            Arg.Any<int?>());
         await _documentRepository.Received(1).MarkManagersNotifiedOfHeldRejectionAsync(42, Arg.Any<DateTime>());
     }
 
@@ -695,7 +744,7 @@ public class DocumentNotificationServiceTests
         await CreateService().NotifyManagersOfHeldRejectionAsync(42, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _documentRepository.Received(1).MarkManagersNotifiedOfHeldRejectionAsync(42, Arg.Any<DateTime>());
     }
 
@@ -712,7 +761,7 @@ public class DocumentNotificationServiceTests
         await CreateService().NotifyManagersOfHeldRejectionAsync(42, TestContext.Current.CancellationToken);
 
         await _emailMessageSender.DidNotReceive().SendEmailAsync(
-            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int?>());
         await _documentRepository.DidNotReceive().MarkManagersNotifiedOfHeldRejectionAsync(
             Arg.Any<long>(), Arg.Any<DateTime>());
     }

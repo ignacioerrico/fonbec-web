@@ -7,7 +7,9 @@ namespace Fonbec.Web.Logic.Models.Chapters.Input;
 public record CreateChapterInputModel(
     string ChapterName,
     string ChapterNotes,
-    int ChapterCreatedById
+    int ChapterCreatedById,
+    string SenderEmailLocalPart,
+    string SenderEmailDomain
 );
 
 public class CreateChapterInputModelMappingDefinitions : IRegister
